@@ -18,6 +18,8 @@ const albums = (await getCollection('logbook')).sort((a, b) =>
   b.data.sortDate.localeCompare(a.data.sortDate),
 );
 const trail: [string, string][] = [['Site tree', '/seo-tree/']];
+// Preview builds have no sitemap, so do not link to one there.
+const isPreview = import.meta.env.PUBLIC_SITE_PREVIEW === '1';
 ---
 
 <BaseLayout
@@ -148,11 +150,13 @@ const trail: [string, string][] = [['Site tree', '/seo-tree/']];
         </ul>
         <h2 class="mt-8 font-display text-2xl">For machines</h2>
         <ul class="mt-4 space-y-2 text-sm">
-          <li>
-            <a href={href('/sitemap-index.xml')} class="link">
-              XML sitemap
-            </a>
-          </li>
+          {!isPreview && (
+            <li>
+              <a href={href('/sitemap-index.xml')} class="link">
+                XML sitemap
+              </a>
+            </li>
+          )}
           <li>
             <a href={href('/rss.xml')} class="link">
               RSS feed
