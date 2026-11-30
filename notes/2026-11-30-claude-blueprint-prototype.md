@@ -24,6 +24,8 @@ Branch `blueprint-prototype`. `main` is untouched.
 - `npm run lint`, `npm run format:check`, `npm run check`, `npm run build` and `npm run check:site` pass. 51 pages build.
 - A browser test opened the story reader, moved to the next story, closed it, followed an island link from the home page, and pressed play on a recording. No page errors.
 - Looked at the built home page at desktop and phone width, and at an article, About, a topic hub, a person page, proof, the topic wheel and both trees.
+- A second reviewer read the whole branch. Its confirmed findings were fixed: the story reader no longer rewrites the address after it is closed mid-load, the topic wheel and the trees pass contrast and read at phone width, their links have names for screen readers, the feed uses `dc:creator`, and `check:site` now catches an internal link that is missing the preview prefix.
+- The first hike video's poster is now a local copy (`public/video/bierstadt-invite-poster.jpg`) of the frame the old site loaded from dennisyu.com, so no page contacts another site before play. The video file itself still streams from dennisyu.com.
 - Not checked: Lighthouse scores, real devices, the live Search Console.
 
 ## What is left

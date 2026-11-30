@@ -18,12 +18,12 @@ export const GET: APIRoute = async () => {
       <guid isPermaLink="true">${url}</guid>
       <pubDate>${a.data.date.toUTCString()}</pubDate>
       <description>${esc(a.data.description)}</description>
-      <author>${esc(SITE.name)}</author>
+      <dc:creator>${esc(SITE.name)}</dc:creator>
     </item>`;
     })
     .join('\n');
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
     <title>${esc(SITE.name)}: blog</title>
     <link>${SITE.url}/blog/</link>

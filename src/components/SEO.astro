@@ -103,5 +103,5 @@ const graph = { '@context': 'https://schema.org', '@graph': [person, website, ..
 <script
   type="application/ld+json"
   is:inline
-  set:html={JSON.stringify(graph).replace(/</g, '\u003c')}
+  set:html={JSON.stringify(graph).replace(/</g, '\\u003c')}
 />

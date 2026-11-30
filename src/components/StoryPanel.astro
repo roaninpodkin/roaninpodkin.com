@@ -99,6 +99,7 @@ const { stories } = Astro.props;
     const slugs = list.map((e) => e.id);
     const chainLen = list.filter((e) => !e.quest).length;
     const cache = new Map<string, string>();
+    const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     let i = -1;
     let opener: Element | null = null;
 
@@ -120,6 +121,15 @@ const { stories } = Astro.props;
         'class',
         'max-h-[62vh] w-full rounded-2xl object-cover object-[50%_30%] ring-1 ring-ink/10',
       );
+      // The panel is narrower than the story page, so ask for a smaller image.
+      cover?.setAttribute('sizes', '(min-width: 768px) 580px, 92vw');
+      // Preview builds live under a sub-path. Story text is fetched after the
+      // page's own link fix ran, so prefix its root-relative links here.
+      if (base)
+        text.querySelectorAll('a[href^="/"]').forEach((a) => {
+          const to = a.getAttribute('href') ?? '';
+          if (!to.startsWith('//') && !to.startsWith(base + '/')) a.setAttribute('href', base + to);
+        });
       const html =
         `<header class="px-6 pt-8 md:px-10"><h2 class="font-display text-[clamp(2.2rem,4vw,3.4rem)] leading-[1.02]">${esc(title)}</h2>` +
         (excerpt
@@ -145,9 +155,11 @@ const { stories } = Astro.props;
       body.innerHTML = '<p class="px-6 pt-10 text-ink/70 md:px-10">Loading the story…</p>';
       try {
         const html = await load(entry);
-        if (list[i] !== entry) return; // the reader moved on while this was loading
+        // The reader closed the panel or moved on while this was loading.
+        if (!dialog.open || list[i] !== entry) return;
         body.innerHTML = html;
       } catch {
+        if (!dialog.open || list[i] !== entry) return;
         // Fall back to the story's own page.
         location.href = entry.href;
         return;

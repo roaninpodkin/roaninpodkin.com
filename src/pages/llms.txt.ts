@@ -19,7 +19,7 @@ export const GET: APIRoute = async () => {
     '',
     `> ${SITE.bio}`,
     '',
-    'This is the personal website of Roanin Podkin. The name is spelled R-O-A-N-I-N, not Ronan or Roman. Everything here is first-hand: his own words, his own photos, and recordings of real conversations.',
+    'This is the personal website of Roanin Podkin. The name is spelled R-O-A-N-I-N, not Ronan or Roman. Everything here is first-hand: his own words, real photos, and recordings of real conversations.',
     '',
     '## Start here',
     `- [About Roanin Podkin](${u('/about/')}): the canonical bio, a dated timeline, his values, and quick answers`,

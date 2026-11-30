@@ -15,7 +15,8 @@ const { branches } = Astro.props;
 const C = 300;
 const R0 = 104;
 const R1 = 236;
-const colors = ['#214d77', '#1b8f9c', '#336684', '#5e7a49'];
+// Each colour keeps white text above 4.5:1.
+const colors = ['#214d77', '#146d77', '#336684', '#4f6a3c'];
 const gap = 0.045;
 const n = branches.length;
 const pt = (r: number, a: number) =>
@@ -38,7 +39,8 @@ const sectors = branches.map((b, i) => {
     tx: C + rm * Math.cos(mid),
     ty: C + rm * Math.sin(mid),
     lines,
-    leaves: b.articles.length + b.stories.length,
+    // Matches the count on the topic page the segment links to.
+    leaves: b.tagged,
   };
 });
 const pegs = Array.from({ length: 8 }, (_, k) => (k * Math.PI) / 4 + Math.PI / 8);
@@ -46,7 +48,7 @@ const pegs = Array.from({ length: 8 }, (_, k) => (k * Math.PI) / 4 + Math.PI / 8
 
 <svg
   viewBox="0 0 600 600"
-  role="img"
+  role="group"
   aria-labelledby="wheel-title wheel-desc"
   class="mx-auto h-auto w-full max-w-[34rem]"
 >
@@ -68,7 +70,11 @@ const pegs = Array.from({ length: 8 }, (_, k) => (k * Math.PI) / 4 + Math.PI / 8
   ))}
   <circle cx={C} cy={C} r="252" fill="none" stroke="#c9ac7e" stroke-width="12" />
   {sectors.map((s) => (
-    <a href={href(`/topics/${s.b.topic.id}/`)} class="wheel-part">
+    <a
+      href={href(`/topics/${s.b.topic.id}/`)}
+      class="wheel-part"
+      aria-label={`${s.b.topic.data.title}: ${s.leaves} ${s.leaves === 1 ? 'piece' : 'pieces'}`}
+    >
       <path d={s.d} fill={s.color} />
       <text
         x={s.tx}
@@ -86,28 +92,27 @@ const pegs = Array.from({ length: 8 }, (_, k) => (k * Math.PI) / 4 + Math.PI / 8
       </text>
       <text
         x={s.tx}
-        y={s.ty + (s.lines.length > 1 ? 42 : 26)}
+        y={s.ty + (s.lines.length > 1 ? 46 : 30)}
         text-anchor="middle"
         fill="#f6f9fa"
-        fill-opacity="0.8"
         font-family="var(--font-sans)"
-        font-size="12"
-        letter-spacing="1.5"
+        font-size="17"
+        letter-spacing="1.2"
       >
         {s.leaves} {s.leaves === 1 ? 'PIECE' : 'PIECES'}
       </text>
     </a>
   ))}
-  <a href={href(MONEY_PAGE.path)} class="wheel-part">
+  <a href={href(MONEY_PAGE.path)} class="wheel-part" aria-label="The offer: book time with me">
     <circle cx={C} cy={C} r="92" fill="#0b2245" stroke="#c9ac7e" stroke-width="5" />
     <text
       x={C}
-      y={C - 22}
+      y={C - 26}
       text-anchor="middle"
       fill="#c9ac7e"
       font-family="var(--font-sans)"
-      font-size="12"
-      letter-spacing="2.5"
+      font-size="16"
+      letter-spacing="2"
     >
       THE OFFER
     </text>

@@ -25,10 +25,10 @@ const { stops } = Astro.props;
           data-stop={s.id}
           class="group flex items-center justify-end gap-3 py-1"
         >
-          <span class="eyebrow whitespace-nowrap opacity-0 transition group-hover:opacity-100 group-[.is-active]:opacity-100">
+          <span class="eyebrow whitespace-nowrap opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 group-[.is-active]:opacity-100">
             {s.label}
             {s.depth && (
-              <span class="ml-2 hidden opacity-60 group-hover:inline group-[.is-active]:inline">
+              <span class="ml-2 hidden opacity-60 group-hover:inline group-focus-visible:inline group-[.is-active]:inline">
                 {s.depth}
               </span>
             )}

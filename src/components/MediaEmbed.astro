@@ -42,10 +42,15 @@ const embedUrl =
       : '';
 const source = media.kind === 'descript' ? 'Descript' : media.kind === 'youtube' ? 'YouTube' : '';
 const videoSrc = media.kind === 'video' ? href(media.src) : '';
-// A hosted video with no poster of its own borrows the article's cover.
+// The poster always comes from this site, so nothing is fetched from another
+// site before play. A video with no local poster borrows the article's cover.
+const ownPoster =
+  media.kind === 'video' && media.poster?.startsWith('/') && !media.poster.startsWith('//')
+    ? href(media.poster)
+    : undefined;
 const videoPoster =
   media.kind === 'video'
-    ? (media.poster ??
+    ? (ownPoster ??
       (poster
         ? (await getImage({ src: poster, width: 1280, format: 'jpeg', quality: 70 })).src
         : undefined))

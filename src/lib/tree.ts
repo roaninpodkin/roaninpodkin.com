@@ -9,6 +9,8 @@ export interface Branch {
   topic: CollectionEntry<'topics'>;
   articles: CollectionEntry<'articles'>[];
   stories: CollectionEntry<'stories'>[];
+  /** Everything tagged with the topic, which is what its topic page lists. */
+  tagged: number;
 }
 
 export async function getBranches(): Promise<Branch[]> {
@@ -24,6 +26,9 @@ export async function getBranches(): Promise<Branch[]> {
     // An article is a leaf on its primary topic only, so every leaf has one branch.
     articles: articles.filter((a) => a.data.topics[0].id === topic.id),
     stories: stories.filter((s) => s.data.topics[0]?.id === topic.id),
+    tagged:
+      articles.filter((a) => a.data.topics.some((t) => t.id === topic.id)).length +
+      stories.filter((s) => s.data.topics.some((t) => t.id === topic.id)).length,
   }));
 }
 

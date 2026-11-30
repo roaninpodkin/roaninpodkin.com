@@ -68,6 +68,11 @@ const topics = (await getCollection('topics')).sort((a, b) => a.data.order - b.d
             </li>
           ))}
           <li>
+            <a href={href('/accessibility/')} class="hover:text-foam">
+              Accessibility
+            </a>
+          </li>
+          <li>
             <a href={href('/rss.xml')} class="hover:text-foam">
               RSS feed
             </a>

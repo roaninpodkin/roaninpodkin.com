@@ -10,7 +10,7 @@ media:
   - {
       kind: 'video',
       src: 'https://dennisyu.com/wp-content/uploads/2026/08/14er-1.mp4',
-      poster: 'https://dennisyu.com/wp-content/uploads/2026/08/14er-2.jpg',
+      poster: '/video/bierstadt-invite-poster.jpg',
       title: 'Jason Amato invited me onto Mt Bierstadt',
       portrait: true,
       caption: 'Jason Amato invited me onto Mt Bierstadt. 29 August 2026. I was in the grey Nike hoodie.',

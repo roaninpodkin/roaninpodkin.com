@@ -20,14 +20,16 @@ function articleDates() {
   const dates = new Map();
   const dir = new URL('./src/content/articles/', import.meta.url);
   for (const slug of readdirSync(dir)) {
+    let text;
     try {
-      const text = readFileSync(new URL(`${slug}/index.md`, dir), 'utf8');
-      const front = text.split('---')[1] ?? '';
-      const stamp = /^updated:\s*(.+)$/m.exec(front)?.[1] ?? /^date:\s*(.+)$/m.exec(front)?.[1];
-      if (stamp) dates.set(`${site}/${slug}/`, new Date(stamp.trim()).toISOString());
+      text = readFileSync(new URL(`${slug}/index.md`, dir), 'utf8');
     } catch {
-      // Not an article folder.
+      continue; // Not an article folder.
     }
+    const front = text.split('---')[1] ?? '';
+    const stamp = /^updated:\s*(.+)$/m.exec(front)?.[1] ?? /^date:\s*(.+)$/m.exec(front)?.[1];
+    const when = new Date((stamp ?? '').trim().replace(/^['"]|['"]$/g, ''));
+    if (!Number.isNaN(when.getTime())) dates.set(`${site}/${slug}/`, when.toISOString());
   }
   return dates;
 }

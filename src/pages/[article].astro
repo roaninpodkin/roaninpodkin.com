@@ -7,26 +7,37 @@ import { getCollection, render } from 'astro:content';
 import ArticleLayout from '../layouts/ArticleLayout.astro';
 
 export async function getStaticPaths() {
+  // Articles share the site root with these pages and redirects. A folder with
+  // one of these names would be shadowed without warning, so fail the build instead.
+  const reserved = new Set([
+    ...['404', 'about', 'accessibility', 'blog', 'contact', 'for-owners', 'logbook'],
+    ...['money-tree', 'now', 'people', 'proof', 'seo-tree', 'stories', 'topic-wheel', 'topics'],
+    ...['author', 'category', 'demos', 'feed', 'rss.xml', 'llms.txt', 'robots.txt', 'sitemap'],
+  ]);
   const articles = (await getCollection('articles', ({ data }) => !data.draft)).sort(
     (a, b) => b.data.date.getTime() - a.data.date.getTime(),
   );
   return articles.map((article) => {
+    if (reserved.has(article.id))
+      throw new Error(`The article folder "${article.id}" clashes with a page of the same name.`);
     const primary = article.data.topics[0].id;
     const sameTopic = articles.filter(
       (a) => a.id !== article.id && a.data.topics.some((t) => t.id === primary),
     );
     const others = articles.filter((a) => a.id !== article.id && !sameTopic.includes(a));
+    const related = [...sameTopic, ...others].slice(0, 3);
     return {
       params: { article: article.id },
-      props: { article, related: [...sameTopic, ...others].slice(0, 3) },
+      // The heading names the topic only when every card is from that topic.
+      props: { article, related, relatedSameTopic: related.every((a) => sameTopic.includes(a)) },
     };
   });
 }
 
-const { article, related } = Astro.props;
+const { article, related, relatedSameTopic } = Astro.props;
 const { Content } = await render(article);
 ---
 
-<ArticleLayout article={article} related={related}>
+<ArticleLayout article={article} related={related} relatedSameTopic={relatedSameTopic}>
   <Content />
 </ArticleLayout>

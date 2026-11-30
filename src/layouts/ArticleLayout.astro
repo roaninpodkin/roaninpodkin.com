@@ -14,8 +14,10 @@ import headshot from '../content/logbook/sintra/moorish-castle.jpg';
 interface Props {
   article: CollectionEntry<'articles'>;
   related: CollectionEntry<'articles'>[];
+  /** False when the related cards include articles from other topics. */
+  relatedSameTopic?: boolean;
 }
-const { article, related } = Astro.props;
+const { article, related, relatedSameTopic = true } = Astro.props;
 const { title, description, date, updated, cover, coverAlt, media, restored, markers } =
   article.data;
 const topics = await getEntries(article.data.topics);
@@ -183,7 +185,7 @@ const [lead, ...moreMedia] = media;
     {related.length > 0 && (
       <section class="wrap mt-20" aria-labelledby="related">
         <h2 id="related" class="font-display text-3xl md:text-4xl">
-          More on {primary.data.title.toLowerCase()}
+          {relatedSameTopic ? `More on ${primary.data.title.toLowerCase()}` : 'Keep reading'}
         </h2>
         <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {related.map((a) => (

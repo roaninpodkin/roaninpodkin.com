@@ -2,7 +2,7 @@
 name: Dennis Yu
 role: CEO of Local Service Spotlight and former Yahoo search engineer
 relationship: Dennis recorded my first podcast with me in Broomfield, Colorado, and a second conversation at Denver airport the next night.
-description: How Roanin Podkin knows Dennis Yu. A first podcast in Broomfield on 28 August 2026, Mt Bierstadt the next morning, and an airport recording that night.
+description: How Roanin Podkin knows Dennis Yu. A first podcast in Broomfield, Colorado on 28 August 2026 and a second recording at Denver airport the next night.
 site: https://dennisyu.com/
 sameAs:
   - https://www.linkedin.com/in/dennisyu/
@@ -21,7 +21,7 @@ order: 1
 
 I met Dennis at the workshop [Jason Amato](/people/jason-amato/) put together for home-service operators in Colorado at the end of August 2026.
 
-On Friday 28 August he sat down with me in Broomfield and we recorded what I called [episode one](/days-with-roanin-episode-1/). It was my first podcast. The next morning we hiked Mt Bierstadt with Jason and the operators from his lab. That night he recorded [a second conversation](/airport-tape-at-night/) with me at Denver International Airport, phone on the table, until my 7:20 flight.
+On Friday 28 August he sat down with me in Broomfield and we recorded what I called [episode one](/days-with-roanin-episode-1/). It was my first podcast. The next morning I hiked Mt Bierstadt with Jason and the operators from his lab. That night Dennis recorded [a second conversation](/airport-tape-at-night/) with me at Denver International Airport, phone on the table, until my 7:20 flight.
 
 ## What I took from him
 

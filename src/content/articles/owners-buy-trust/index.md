@@ -11,7 +11,7 @@ media:
       kind: 'descript',
       id: 'qpNMhlAV3l4',
       duration: '22:15',
-      title: 'Airport interview: Jason Amato on trust',
+      title: 'Airport interview: what Jason Amato told me about trust',
     }
 markers: ['ROANIN-PODKIN-IMMERSIVE-2026-08-30']
 restored: true

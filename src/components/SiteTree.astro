@@ -13,7 +13,8 @@ interface Props {
   money?: boolean;
 }
 const { branches, money = false } = Astro.props;
-const W = 900;
+// Wide enough that five branches and four roots sit side by side without touching.
+const W = 960;
 const nodes = [
   ...branches.map((b) => ({
     label: b.topic.data.title,
@@ -26,12 +27,12 @@ const nodes = [
 const step = W / (nodes.length + 1);
 const xs = nodes.map((_, i) => step * (i + 1));
 const rootStep = W / (ROOTS.length + 1);
-const wrap = (label: string) => {
+const wrap = (label: string, max = 16) => {
   const words = label.split(' ');
   const lines: string[] = [];
   let line = '';
   for (const w of words) {
-    if ((line + ' ' + w).trim().length > 16 && line) {
+    if ((line + ' ' + w).trim().length > max && line) {
       lines.push(line);
       line = w;
     } else line = (line + ' ' + w).trim();
@@ -41,143 +42,154 @@ const wrap = (label: string) => {
 };
 ---
 
-<svg
-  viewBox={`0 0 ${W} 560`}
-  role="img"
-  aria-labelledby="tree-title tree-desc"
-  class="h-auto w-full"
->
-  <title id="tree-title">Roanin Podkin's site tree</title>
-  <desc id="tree-desc">
-    A tree. The roots are proof on other sites. The trunk is roaninpodkin.com. The branches are the
-    four topic pages and the page for home-service owners. Leaves are the stories and articles.
-  </desc>
-  <!-- ground -->
-  <line
-    x1="40"
-    y1="372"
-    x2={W - 40}
-    y2="372"
-    stroke="#d6c7a7"
-    stroke-width="2"
-    stroke-dasharray="3 7"
-  />
-  <!-- roots -->
-  {ROOTS.map((r, i) => {
-    const x = rootStep * (i + 1);
-    return (
+<div class="overflow-x-auto">
+  <svg
+    viewBox={`0 0 ${W} 560`}
+    role="group"
+    aria-labelledby="tree-title tree-desc"
+    class="h-auto w-full min-w-[48rem]"
+  >
+    <title id="tree-title">Roanin Podkin's site tree</title>
+    <desc id="tree-desc">
+      A tree. The roots are proof on other sites. The trunk is roaninpodkin.com. The branches are
+      the four topic pages and the page for home-service owners. Leaves are the stories and
+      articles.
+    </desc>
+    <!-- ground -->
+    <line
+      x1="40"
+      y1="372"
+      x2={W - 40}
+      y2="372"
+      stroke="#d6c7a7"
+      stroke-width="2"
+      stroke-dasharray="3 7"
+    />
+    <!-- roots -->
+    {ROOTS.map((r, i) => {
+      const x = rootStep * (i + 1);
+      return (
+        <g>
+          <path
+            d={`M ${W / 2} 372 C ${W / 2} 430 ${x} 410 ${x} 462`}
+            fill="none"
+            stroke="#7d6037"
+            stroke-width="5"
+            stroke-linecap="round"
+          />
+          <a href={r.url} rel="noopener" class="tree-link" aria-label={`Root: ${r.label}`}>
+            <rect
+              x={x - 92}
+              y="462"
+              width="184"
+              height="62"
+              rx="14"
+              fill="#e8dec7"
+              stroke="#d6c7a7"
+            />
+            <text
+              x={x}
+              y="488"
+              text-anchor="middle"
+              fill="#0b1b2b"
+              font-family="var(--font-sans)"
+              font-size="15"
+            >
+              {wrap(r.label).map((line, k) => (
+                <tspan x={x} dy={k === 0 ? 0 : 17}>
+                  {line}
+                </tspan>
+              ))}
+            </text>
+          </a>
+        </g>
+      );
+    })}
+    <!-- trunk -->
+    <rect x={W / 2 - 34} y="250" width="68" height="124" rx="14" fill="#7d6037" />
+    <a href={href('/')} class="tree-link" aria-label="The trunk: roaninpodkin.com home page">
+      <rect x={W / 2 - 118} y="288" width="236" height="58" rx="16" fill="#0b2245" />
+      <text
+        x={W / 2}
+        y="313"
+        text-anchor="middle"
+        fill="#c9ac7e"
+        font-family="var(--font-sans)"
+        font-size="13"
+        letter-spacing="2.5"
+      >
+        THE TRUNK
+      </text>
+      <text
+        x={W / 2}
+        y="336"
+        text-anchor="middle"
+        fill="#f6f9fa"
+        font-family="var(--font-display)"
+        font-size="22"
+      >
+        roaninpodkin.com
+      </text>
+    </a>
+    <!-- branches -->
+    {nodes.map((n, i) => (
       <g>
         <path
-          d={`M ${W / 2} 372 C ${W / 2} 430 ${x} 410 ${x} 462`}
+          d={`M ${W / 2} 262 C ${W / 2} 190 ${xs[i]} 230 ${xs[i]} 150`}
           fill="none"
-          stroke="#7d6037"
-          stroke-width="5"
+          stroke={n.money && money ? '#c9ac7e' : '#7d6037'}
+          stroke-width={n.money && money ? 9 : 6}
           stroke-linecap="round"
         />
-        <a href={r.url} rel="noopener" class="tree-link">
-          <rect
-            x={x - 92}
-            y="462"
-            width="184"
-            height="62"
-            rx="14"
-            fill="#e8dec7"
-            stroke="#d6c7a7"
+        <a
+          href={href(n.path)}
+          class="tree-link"
+          aria-label={
+            n.money
+              ? `${n.label}: the next step`
+              : `Branch: ${n.label}, ${n.leaves} ${n.leaves === 1 ? 'leaf' : 'leaves'}`
+          }
+        >
+          <ellipse
+            cx={xs[i]}
+            cy="92"
+            rx="78"
+            ry="64"
+            fill={n.money ? '#c9ac7e' : n.leaves === 0 ? '#a3c7d5' : '#4f6a3c'}
+            stroke={n.money && money ? '#0b2245' : 'none'}
+            stroke-width="4"
           />
           <text
-            x={x}
-            y="488"
+            x={xs[i]}
+            y={wrap(n.label, 13).length > 2 ? 68 : 82}
             text-anchor="middle"
-            fill="#0b1b2b"
-            font-family="var(--font-sans)"
-            font-size="13"
+            fill={n.money || n.leaves === 0 ? '#0b1b2b' : '#f6f9fa'}
+            font-family="var(--font-display)"
+            font-size="21"
           >
-            {wrap(r.label).map((line, k) => (
-              <tspan x={x} dy={k === 0 ? 0 : 16}>
+            {wrap(n.label, 13).map((line, k) => (
+              <tspan x={xs[i]} dy={k === 0 ? 0 : 22}>
                 {line}
               </tspan>
             ))}
           </text>
+          <text
+            x={xs[i]}
+            y="136"
+            text-anchor="middle"
+            fill={n.money || n.leaves === 0 ? '#0b1b2b' : '#f6f9fa'}
+            font-family="var(--font-sans)"
+            font-size="13"
+            letter-spacing="1.5"
+          >
+            {n.money ? 'NEXT STEP' : `${n.leaves} ${n.leaves === 1 ? 'LEAF' : 'LEAVES'}`}
+          </text>
         </a>
       </g>
-    );
-  })}
-  <!-- trunk -->
-  <rect x={W / 2 - 34} y="250" width="68" height="124" rx="14" fill="#7d6037" />
-  <a href={href('/')} class="tree-link">
-    <rect x={W / 2 - 118} y="288" width="236" height="58" rx="16" fill="#0b2245" />
-    <text
-      x={W / 2}
-      y="313"
-      text-anchor="middle"
-      fill="#c9ac7e"
-      font-family="var(--font-sans)"
-      font-size="11"
-      letter-spacing="2.5"
-    >
-      THE TRUNK
-    </text>
-    <text
-      x={W / 2}
-      y="336"
-      text-anchor="middle"
-      fill="#f6f9fa"
-      font-family="var(--font-display)"
-      font-size="22"
-    >
-      roaninpodkin.com
-    </text>
-  </a>
-  <!-- branches -->
-  {nodes.map((n, i) => (
-    <g>
-      <path
-        d={`M ${W / 2} 262 C ${W / 2} 190 ${xs[i]} 230 ${xs[i]} 150`}
-        fill="none"
-        stroke={n.money && money ? '#c9ac7e' : '#7d6037'}
-        stroke-width={n.money && money ? 9 : 6}
-        stroke-linecap="round"
-      />
-      <a href={href(n.path)} class="tree-link">
-        <ellipse
-          cx={xs[i]}
-          cy="92"
-          rx="78"
-          ry="64"
-          fill={n.money ? '#c9ac7e' : n.leaves === 0 ? '#a3c7d5' : '#5e7a49'}
-          stroke={n.money && money ? '#0b2245' : 'none'}
-          stroke-width="4"
-        />
-        <text
-          x={xs[i]}
-          y={wrap(n.label).length > 2 ? 72 : 82}
-          text-anchor="middle"
-          fill={n.money || n.leaves === 0 ? '#0b1b2b' : '#f6f9fa'}
-          font-family="var(--font-display)"
-          font-size="21"
-        >
-          {wrap(n.label).map((line, k) => (
-            <tspan x={xs[i]} dy={k === 0 ? 0 : 22}>
-              {line}
-            </tspan>
-          ))}
-        </text>
-        <text
-          x={xs[i]}
-          y="136"
-          text-anchor="middle"
-          fill={n.money || n.leaves === 0 ? '#0b1b2b' : '#f6f9fa'}
-          fill-opacity="0.85"
-          font-family="var(--font-sans)"
-          font-size="11"
-          letter-spacing="1.5"
-        >
-          {n.money ? 'THE NEXT STEP' : `${n.leaves} ${n.leaves === 1 ? 'LEAF' : 'LEAVES'}`}
-        </text>
-      </a>
-    </g>
-  ))}
-</svg>
+    ))}
+  </svg>
+</div>
+<p class="mt-3 text-sm text-ink/70 lg:hidden">Swipe sideways to see the whole tree.</p>
 
 <style>
   .tree-link rect,
@@ -189,5 +201,9 @@ const wrap = (label: string) => {
   .tree-link:focus-visible rect,
   .tree-link:focus-visible ellipse {
     filter: brightness(1.12);
+  }
+  .tree-link:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
   }
 </style>
