@@ -1,40 +1,93 @@
 ---
-import { NAV, SITE } from '../consts';
+import { getCollection } from 'astro:content';
+import { MORE_NAV, NAV, PROFILES, SITE } from '../consts';
 import { href } from '../lib/url';
+
+interface Props {
+  /** The home page ends on the sea floor photo and draws its own background. */
+  bare?: boolean;
+}
+const { bare = false } = Astro.props;
 const year = new Date().getFullYear();
+const topics = (await getCollection('topics')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<footer class="relative overflow-hidden bg-[linear-gradient(to_bottom,var(--color-sea-700),var(--color-abyss))] text-foam">
-  <div class="wrap py-16">
-    <div class="flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
+<footer
+  class={`relative overflow-hidden text-foam ${bare ? '' : 'bg-[linear-gradient(to_bottom,var(--color-sea-700),var(--color-abyss))]'}`}
+>
+  <div class={`wrap ${bare ? 'pt-16 pb-8' : 'py-16'}`}>
+    <div class="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
       <div>
         <a href={href('/')} class="font-display text-3xl">
           Roanin Podkin
         </a>
-        <p class="mt-2 max-w-sm text-sm text-foam/60">{SITE.location}</p>
+        <p class="mt-3 max-w-xs text-sm leading-relaxed text-foam/65">
+          Sales development at Avoca. Self-taught in AI. {SITE.location}.
+        </p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a href={`mailto:${SITE.email}`} class="btn btn-foam">
+            Email me
+          </a>
+          <a href={SITE.linkedin} rel="me noopener" class="btn btn-ghost">
+            LinkedIn
+          </a>
+        </div>
       </div>
-      <div class="flex flex-wrap gap-3">
-        <a href={`mailto:${SITE.email}`} class="btn btn-foam">
-          Email me
-        </a>
-        <a href={SITE.linkedin} rel="me noopener" class="btn btn-ghost">
-          LinkedIn
-        </a>
-      </div>
+      <nav aria-label="Site">
+        <p class="eyebrow text-tan">Site</p>
+        <ul class="mt-4 space-y-2 text-sm text-foam/75">
+          {NAV.map((n) => (
+            <li>
+              <a href={href(n.path)} class="hover:text-foam">
+                {n.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <nav aria-label="Topics">
+        <p class="eyebrow text-tan">Topics</p>
+        <ul class="mt-4 space-y-2 text-sm text-foam/75">
+          {topics.map((t) => (
+            <li>
+              <a href={href(`/topics/${t.id}/`)} class="hover:text-foam">
+                {t.data.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <nav aria-label="More">
+        <p class="eyebrow text-tan">More</p>
+        <ul class="mt-4 space-y-2 text-sm text-foam/75">
+          {MORE_NAV.map((n) => (
+            <li>
+              <a href={href(n.path)} class="hover:text-foam">
+                {n.label}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href={href('/rss.xml')} class="hover:text-foam">
+              RSS feed
+            </a>
+          </li>
+        </ul>
+      </nav>
     </div>
-    <div class="mt-12 flex flex-col gap-4 border-t border-foam/10 pt-6 text-sm text-foam/50 md:flex-row md:items-center md:justify-between">
-      <nav aria-label="Footer" class="flex flex-wrap gap-x-6 gap-y-2">
-        {NAV.map((n) => (
-          <a href={href(n.path)} class="hover:text-foam">
-            {n.label}
+    <div class="mt-12 flex flex-col gap-3 border-t border-foam/10 pt-6 text-sm text-foam/55 md:flex-row md:items-center md:justify-between">
+      <p>
+        &copy; {year} {SITE.name}. Real photos, real people, no stock.
+      </p>
+      <p class="flex flex-wrap gap-x-5 gap-y-1">
+        {PROFILES.map((p) => (
+          <a href={p.url} rel="me noopener" class="hover:text-foam">
+            {p.label}
           </a>
         ))}
-        <a href={href('/contact/')} class="hover:text-foam">
-          Contact
+        <a href="#top" class="hover:text-foam">
+          Back to the surface ↑
         </a>
-      </nav>
-      <p>
-        &copy; {year} {SITE.name}
       </p>
     </div>
   </div>

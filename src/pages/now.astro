@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../consts';
+import { href } from '../lib/url';
 import copy from '../content/copy.json';
 import avocaLogo from '../assets/avoca-logo.svg?raw';
 
@@ -47,23 +48,18 @@ const crumbs = {
         </div>
       </div>
 
-      <aside class="self-start rounded-3xl bg-sand-100 p-8 text-ink shadow-[0_40px_60px_-40px_rgba(0,0,0,0.7)] lg:sticky lg:top-28">
-        <p class="eyebrow text-tan-deep">For owners</p>
-        <p class="mt-3 font-display text-2xl leading-snug">
-          Put some time on my calendar and I'll show you what{' '}
-          <a href={SITE.avoca} rel="noopener" class="link">
-            Avoca
-          </a>{' '}
-          does for a shop like yours.
+      <aside class="self-start rounded-3xl bg-white/[0.05] p-8 ring-1 ring-white/10 lg:sticky lg:top-28">
+        <p class="eyebrow text-tan">About this page</p>
+        <p class="mt-3 leading-relaxed text-foam/85">
+          This is a now page: what I'm focused on at this point in my life, kept current. Last
+          updated November 2026.
         </p>
-        <a href={SITE.booking} rel="noopener" class="btn btn-lagoon mt-6 w-full text-base">
-          {page.cta}
-        </a>
-        <p class="mt-3 text-center text-sm text-ink/60">
-          Or email{' '}
-          <a href={`mailto:${SITE.email}`} class="link">
-            {SITE.email}
+        <p class="mt-5 leading-relaxed text-foam/85">
+          Run a home-service business?{' '}
+          <a href={href('/for-owners/')} class="link-tan">
+            This page is for you
           </a>
+          .
         </p>
       </aside>
     </div>

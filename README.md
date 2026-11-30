@@ -50,20 +50,30 @@ A second issue with the same title adds to the same album. Only issues opened by
 
 ## Old site
 
-`old-site/` holds the archived WordPress site (content, HTML, images) and the DNS records needed to point the domain back at it. See `old-site/README.md`.
+`old-site/` holds the archived WordPress site (content, HTML, images) and the DNS records needed to point the domain back at it. See `old-site/README.md`. Its ten articles are live again at their original addresses, from `src/content/articles/`.
 
 ## Structure
 
-- `src/pages/index.astro` – the home page: one dive in five screens (surface → islands → now → what people say → floor). Stops are defined in `src/consts.ts` (`DIVE`); `DiverGauge.astro` is the nav.
-- `src/components/IslandsSection.astro` – live water (`WaterCanvas.astro`, a small WebGL shader), the sea chart (`SeaChart.astro`) and the slide-in reader (`StoryPanel.astro`). Used on the home page and `/stories/`.
-- `src/content/stories/<slug>/index.md` – one folder per story. `order` places it on the chain; `quest: true` makes it the Side Quests island; `chart` positions the island. Photos are ordinary markdown images (relative paths into `src/content/logbook/...`); an italic line right under an image is its caption.
-- `src/content/copy.json` – all other site copy.
-- `src/content/logbook/<album>/album.json` – photo albums by place. `coords: [lat, lng]` puts a pin on the world map (`WorldMap.astro`, drawn at build time from Natural Earth data).
-- `old-site/` – archive of the previous WordPress site and its DNS records.
+The site follows a plain, proof-first structure. The ocean look is the identity on top of it. `docs/blueprint.md` explains why.
+
+- `src/pages/index.astro` – the home page, top to bottom: who I am with four linked numbers, my story (the sea chart), what I do, the featured recording and latest writing, what people say, people, photos, say hello. Sections are listed in `src/consts.ts` (`DIVE`); `DiverGauge.astro` is the section rail.
+- `src/content/articles/<slug>/index.md` – one folder per article, served at `/<slug>/` at the site root. The folder name is the URL. Never rename one.
+- `src/content/topics/<slug>.md` – the topic hubs at `/topics/<slug>/`. Every article and story hangs on one.
+- `src/content/people/<slug>/index.md` – people pages at `/people/<slug>/`. Real connections only, with a photo of the two of us.
+- `src/content/stories/<slug>/index.md` – chapters of my story at `/stories/<slug>/`. `order` places it on the chain; `quest: true` makes it the Side Quests island; `chart` positions the island.
+- `src/content/logbook/<album>/album.json` – photo albums by place at `/logbook/<album>/`. `coords: [lat, lng]` puts a pin on the world map.
+- `src/content/copy.json` – all other page copy.
+- `src/pages/proof.astro`, `for-owners.astro`, `topic-wheel.astro`, `seo-tree.astro`, `money-tree.astro`, `accessibility.astro` – proof and mentions, the page for home-service owners, and the three maps of the site.
+- `src/lib/tree.ts` – the content map behind the topic wheel, the trees and `llms.txt`.
+
+## Contributing
+
+Read `AGENTS.md` first. It applies to people and AI agents alike. Facts about me are in `docs/facts.md`, the voice is in `docs/voice.md`, and `docs/adding-content.md` shows how to add an article, a person or a topic. Every change is a pull request that I review.
 
 ## SEO
 
-- Site metadata lives in `src/consts.ts`; per-page title/description via `BaseLayout` props.
-- Canonical URLs, Open Graph/Twitter cards, and schema.org `Person` JSON-LD in `src/components/SEO.astro`.
-- `sitemap-index.xml` (via `@astrojs/sitemap`) and `robots.txt` generated at build.
-- Zero client JS by default, system font stack, compressed HTML, viewport prefetching.
+- Site metadata, the one-sentence bio and my profiles live in `src/consts.ts`; per-page title/description via `BaseLayout` props.
+- One schema.org `Person` with a stable id, built in `src/lib/schema.ts` and referenced from every page. `/about/` is a `ProfilePage`; articles are `Article` with author, topic and the people mentioned; every inner page has a `BreadcrumbList`.
+- Canonical URLs and Open Graph/Twitter cards in `src/components/SEO.astro`.
+- `sitemap-index.xml` (via `@astrojs/sitemap`, with real `lastmod` dates for articles), `robots.txt` (open to search and AI crawlers), `rss.xml` and `llms.txt` generated at build.
+- Recordings load only on click. Fonts are self-hosted, HTML is compressed, and links prefetch on hover.

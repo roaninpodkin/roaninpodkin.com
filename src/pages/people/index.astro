@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import PersonCard from '../../components/PersonCard.astro';
+import { crumbsNode } from '../../lib/schema';
+
+const people = (await getCollection('people', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const trail: [string, string][] = [['People', '/people/']];
+---
+
+<BaseLayout
+  title="People"
+  description="The people Roanin Podkin has learned from and built with. Each page says how we know each other, with a photo of us and links to the work we did."
+  current="/people/"
+  bodyClass="bg-sand-100"
+  jsonLd={[crumbsNode(trail)]}
+>
+  <PageHero
+    trail={trail}
+    eyebrow="People"
+    aka="The crew"
+    heading="The people I've learned from"
+    lede="Relationships come first on my list of values. Everyone here is someone I've actually spent time with. Each page has a photo of us and the work that came out of it."
+  />
+  <section class="py-16">
+    <div class="wrap grid gap-6 lg:grid-cols-2">
+      {people.map((p) => (
+        <PersonCard person={p} as="h2" />
+      ))}
+    </div>
+    <p class="wrap mt-10 text-sm text-ink/60">
+      This list grows as I write up more of the people who shaped me. No one is added without a real
+      connection and a real photo.
+    </p>
+  </section>
+</BaseLayout>

@@ -1,0 +1,155 @@
+---
+/**
+ * The topic wheel, drawn as a ship's helm. Center is the offer (WHAT), the four
+ * segments are the topics (HOW), and the stories and articles around them (WHY)
+ * are listed underneath. Every part is a link.
+ */
+import type { Branch } from '../lib/tree';
+import { MONEY_PAGE } from '../lib/tree';
+import { href } from '../lib/url';
+
+interface Props {
+  branches: Branch[];
+}
+const { branches } = Astro.props;
+const C = 300;
+const R0 = 104;
+const R1 = 236;
+const colors = ['#214d77', '#1b8f9c', '#336684', '#5e7a49'];
+const gap = 0.045;
+const n = branches.length;
+const pt = (r: number, a: number) =>
+  `${(C + r * Math.cos(a)).toFixed(1)} ${(C + r * Math.sin(a)).toFixed(1)}`;
+const sectors = branches.map((b, i) => {
+  const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / n + gap;
+  const a1 = -Math.PI / 2 + ((i + 1) * 2 * Math.PI) / n - gap;
+  const mid = (a0 + a1) / 2;
+  const large = a1 - a0 > Math.PI ? 1 : 0;
+  const d = `M ${pt(R1, a0)} A ${R1} ${R1} 0 ${large} 1 ${pt(R1, a1)} L ${pt(R0, a1)} A ${R0} ${R0} 0 ${large} 0 ${pt(R0, a0)} Z`;
+  const rm = (R0 + R1) / 2;
+  const words = b.topic.data.title.split(' ');
+  const half = Math.ceil(words.length / 2);
+  const lines =
+    words.length > 1 ? [words.slice(0, half).join(' '), words.slice(half).join(' ')] : words;
+  return {
+    b,
+    d,
+    color: colors[i % colors.length],
+    tx: C + rm * Math.cos(mid),
+    ty: C + rm * Math.sin(mid),
+    lines,
+    leaves: b.articles.length + b.stories.length,
+  };
+});
+const pegs = Array.from({ length: 8 }, (_, k) => (k * Math.PI) / 4 + Math.PI / 8);
+---
+
+<svg
+  viewBox="0 0 600 600"
+  role="img"
+  aria-labelledby="wheel-title wheel-desc"
+  class="mx-auto h-auto w-full max-w-[34rem]"
+>
+  <title id="wheel-title">Roanin Podkin's topic wheel</title>
+  <desc id="wheel-desc">
+    A ship's wheel. The center is the offer, the four segments are the topics, and each segment
+    links to its topic page.
+  </desc>
+  {pegs.map((a) => (
+    <line
+      x1={C + 248 * Math.cos(a)}
+      y1={C + 248 * Math.sin(a)}
+      x2={C + 288 * Math.cos(a)}
+      y2={C + 288 * Math.sin(a)}
+      stroke="#7d6037"
+      stroke-width="14"
+      stroke-linecap="round"
+    />
+  ))}
+  <circle cx={C} cy={C} r="252" fill="none" stroke="#c9ac7e" stroke-width="12" />
+  {sectors.map((s) => (
+    <a href={href(`/topics/${s.b.topic.id}/`)} class="wheel-part">
+      <path d={s.d} fill={s.color} />
+      <text
+        x={s.tx}
+        y={s.ty - (s.lines.length > 1 ? 16 : 4)}
+        text-anchor="middle"
+        fill="#f6f9fa"
+        font-family="var(--font-display)"
+        font-size="27"
+      >
+        {s.lines.map((line, i) => (
+          <tspan x={s.tx} dy={i === 0 ? 0 : 29}>
+            {line}
+          </tspan>
+        ))}
+      </text>
+      <text
+        x={s.tx}
+        y={s.ty + (s.lines.length > 1 ? 42 : 26)}
+        text-anchor="middle"
+        fill="#f6f9fa"
+        fill-opacity="0.8"
+        font-family="var(--font-sans)"
+        font-size="12"
+        letter-spacing="1.5"
+      >
+        {s.leaves} {s.leaves === 1 ? 'PIECE' : 'PIECES'}
+      </text>
+    </a>
+  ))}
+  <a href={href(MONEY_PAGE.path)} class="wheel-part">
+    <circle cx={C} cy={C} r="92" fill="#0b2245" stroke="#c9ac7e" stroke-width="5" />
+    <text
+      x={C}
+      y={C - 22}
+      text-anchor="middle"
+      fill="#c9ac7e"
+      font-family="var(--font-sans)"
+      font-size="12"
+      letter-spacing="2.5"
+    >
+      THE OFFER
+    </text>
+    <text
+      x={C}
+      y={C + 8}
+      text-anchor="middle"
+      fill="#f6f9fa"
+      font-family="var(--font-display)"
+      font-size="25"
+    >
+      Book time
+    </text>
+    <text
+      x={C}
+      y={C + 36}
+      text-anchor="middle"
+      fill="#f6f9fa"
+      font-family="var(--font-display)"
+      font-size="25"
+    >
+      with me
+    </text>
+  </a>
+</svg>
+
+<style>
+  .wheel-part {
+    cursor: pointer;
+  }
+  .wheel-part path,
+  .wheel-part circle {
+    transition: filter 0.2s;
+  }
+  .wheel-part:hover path,
+  .wheel-part:hover circle,
+  .wheel-part:focus-visible path,
+  .wheel-part:focus-visible circle {
+    filter: brightness(1.25);
+  }
+  .wheel-part:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+</style>

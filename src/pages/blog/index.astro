@@ -1,0 +1,65 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { SITE } from '../../consts';
+import { href } from '../../lib/url';
+import { crumbsNode } from '../../lib/schema';
+
+const articles = (await getCollection('articles', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const topics = (await getCollection('topics')).sort((a, b) => a.data.order - b.data.order);
+const trail: [string, string][] = [['Blog', '/blog/']];
+const list = {
+  '@type': 'Blog',
+  '@id': `${SITE.url}/blog/#blog`,
+  name: `${SITE.name}: blog`,
+  url: `${SITE.url}/blog/`,
+  author: { '@id': `${SITE.url}/#person` },
+  blogPost: articles.map((a) => ({
+    '@type': 'BlogPosting',
+    headline: a.data.title,
+    url: `${SITE.url}/${a.id}/`,
+    datePublished: a.data.date.toISOString(),
+  })),
+};
+---
+
+<BaseLayout
+  title="Blog"
+  description="Everything Roanin Podkin has written: field notes on trust-first sales, real proof, practical AI and designing a life, most with the original recording."
+  current="/blog/"
+  bodyClass="bg-sand-100"
+  jsonLd={[list, crumbsNode(trail)]}
+>
+  <PageHero
+    trail={trail}
+    eyebrow="Blog"
+    aka="Field notes"
+    heading="What I'm learning, written down"
+    lede="First-person notes from real rooms, real mountains and real recordings. If there's a tape, it's at the top of the piece."
+  >
+    <ul class="mt-8 flex flex-wrap gap-2">
+      {topics.map((t) => (
+        <li>
+          <a
+            href={href(`/topics/${t.id}/`)}
+            class="inline-block rounded-full border border-foam/25 px-4 py-1.5 text-sm transition hover:border-foam/70"
+          >
+            {t.data.title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </PageHero>
+
+  <section class="py-16">
+    <div class="wrap grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {articles.map((a) => (
+        <ArticleCard article={a} as="h2" />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

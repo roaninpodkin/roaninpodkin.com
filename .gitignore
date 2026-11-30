@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # local editor/preview config
 .claude/
+
+# Working research. Kept out of the public repo on purpose.
+docs/research/

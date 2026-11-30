@@ -1,0 +1,51 @@
+---
+/** The linked text outline of every branch and its leaves. Matches the pictures. */
+import type { Branch } from '../lib/tree';
+import { href } from '../lib/url';
+
+interface Props {
+  branches: Branch[];
+}
+const { branches } = Astro.props;
+---
+
+<div class="grid gap-6 md:grid-cols-2">
+  {branches.map(({ topic, articles, stories }) => (
+    <section class="rounded-3xl bg-white/60 p-7 ring-1 ring-ink/10">
+      <p class="eyebrow text-tan-deep">Branch {String(topic.data.order).padStart(2, '0')}</p>
+      <h3 class="mt-2 font-display text-3xl">
+        <a href={href(`/topics/${topic.id}/`)} class="link">
+          {topic.data.title}
+        </a>
+      </h3>
+      <p class="mt-2 text-sm text-ink/70">{topic.data.tagline}</p>
+      {articles.length + stories.length === 0 ? (
+        <p class="mt-5 text-sm text-ink/60">No leaves yet. This is the next thing to write.</p>
+      ) : (
+        <ul class="mt-5 space-y-2 text-sm">
+          {articles.map((a) => (
+            <li>
+              <a href={href(`/${a.id}/`)} class="link">
+                {a.data.title}
+              </a>
+              <span class="text-ink/50"> · article</span>
+            </li>
+          ))}
+          {stories.map((s) => (
+            <li>
+              <a href={href(`/stories/${s.id}/`)} class="link">
+                {s.data.title}
+              </a>
+              <span class="text-ink/50"> · story</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {articles.length === 0 && stories.length > 0 && (
+        <p class="mt-4 text-sm text-ink/60">
+          Stories only so far. Articles for this branch are next.
+        </p>
+      )}
+    </section>
+  ))}
+</div>

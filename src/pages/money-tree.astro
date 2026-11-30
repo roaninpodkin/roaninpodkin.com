@@ -1,0 +1,96 @@
+---
+/** Which pages lead to the next step, and which branches still have no leaves. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SiteTree from '../components/SiteTree.astro';
+import { getBranches, MONEY_PAGE, ROOTS } from '../lib/tree';
+import { href } from '../lib/url';
+import { crumbsNode } from '../lib/schema';
+
+const branches = await getBranches();
+const trail: [string, string][] = [['Money tree', '/money-tree/']];
+const holes = branches.filter((b) => b.articles.length === 0);
+---
+
+<BaseLayout
+  title="Money tree"
+  description="Roanin Podkin's money tree: which stories and articles point at which topic pages, and how they lead to the one page where a home-service owner books time."
+  bodyClass="bg-sand-100"
+  jsonLd={[crumbsNode(trail)]}
+>
+  <PageHero
+    trail={trail}
+    eyebrow="Money tree"
+    heading="Which pages lead to the next step"
+    lede="The topic wheel is what I talk about. This is where that talk goes: every article points at a topic page, and the topic on sales points at the one page where an owner can book time."
+  />
+  <section class="py-14">
+    <div class="wrap">
+      <SiteTree branches={branches} money />
+    </div>
+  </section>
+  <section class="pb-20">
+    <div class="wrap overflow-x-auto">
+      <table class="w-full min-w-[42rem] text-left text-sm">
+        <thead class="eyebrow text-tan-deep">
+          <tr class="border-b border-ink/15">
+            <th class="py-3 pr-4 font-medium">Part</th>
+            <th class="py-3 pr-4 font-medium">Page</th>
+            <th class="py-3 pr-4 font-medium">Articles pointing at it</th>
+            <th class="py-3 font-medium">Stories</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-ink/10">
+            <td class="py-4 pr-4">Money branch</td>
+            <td class="py-4 pr-4">
+              <a href={href(MONEY_PAGE.path)} class="link font-display text-xl">
+                {MONEY_PAGE.label}
+              </a>
+            </td>
+            <td class="py-4 pr-4 text-ink/75">Linked from every sales article and the home page</td>
+            <td class="py-4 text-ink/75"></td>
+          </tr>
+          {branches.map((b) => (
+            <tr class="border-b border-ink/10">
+              <td class="py-4 pr-4">Topic branch</td>
+              <td class="py-4 pr-4">
+                <a href={href(`/topics/${b.topic.id}/`)} class="link font-display text-xl">
+                  {b.topic.data.title}
+                </a>
+              </td>
+              <td class="py-4 pr-4 text-ink/75">{b.articles.length}</td>
+              <td class="py-4 text-ink/75">{b.stories.length}</td>
+            </tr>
+          ))}
+          {ROOTS.map((r) => (
+            <tr class="border-b border-ink/10">
+              <td class="py-4 pr-4">Root</td>
+              <td class="py-4 pr-4" colspan="3">
+                <a href={r.url} rel="noopener" class="link">
+                  {r.label}
+                </a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {holes.length > 0 && (
+        <p class="mt-8 max-w-2xl text-ink/75">
+          <strong>Holes, said honestly:</strong>{' '}
+          {holes.map((h) => h.topic.data.title).join(' and ')} {holes.length === 1 ? 'has' : 'have'}{' '}
+          no articles yet, only chapters of my story. Those are next.
+        </p>
+      )}
+      <p class="mt-6">
+        <a href={href('/topic-wheel/')} class="link text-sea-500">
+          See the topic wheel
+        </a>
+        {' · '}
+        <a href={href('/seo-tree/')} class="link text-sea-500">
+          See the full site tree
+        </a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

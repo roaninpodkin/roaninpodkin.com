@@ -1,25 +1,59 @@
 ---
+/**
+ * Home: the entity home. Section order follows the personal brand template
+ * (hero, four provable numbers, story, what I do, featured recording, what
+ * people say, written up by others, connect), drawn as one dive from the
+ * surface to the sea floor. Every claim links to the page that proves it.
+ */
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
 import DiverGauge from '../components/DiverGauge.astro';
 import Waterline from '../components/Waterline.astro';
 import IslandsSection from '../components/IslandsSection.astro';
 import SectionHead from '../components/SectionHead.astro';
-import { DIVE, NAV, SITE } from '../consts';
+import MediaEmbed from '../components/MediaEmbed.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import PersonCard from '../components/PersonCard.astro';
+import { DIVE, SITE } from '../consts';
 import { href } from '../lib/url';
 import copy from '../content/copy.json';
 import avocaLogo from '../assets/avoca-logo.svg?raw';
+import talk from '../content/logbook/santa-barbara/la-cumbre-talk.jpg';
+import withDennis from '../assets/dennis-two-shot.jpg';
 import portrait from '../content/logbook/sintra/moorish-castle.jpg';
 import whaleSharks from '../content/logbook/saleh-bay/whale-sharks.jpg';
 import chefHat from '../content/logbook/santa-barbara/avoca-september.jpg';
-import dennis from '../assets/dennis-two-shot.jpg';
 
 const stories = await getCollection('stories', ({ data }) => !data.draft);
-const year = new Date().getFullYear();
-const { surface, islands, now, testimonials, floor, seo } = copy;
+const articles = (await getCollection('articles', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const topics = (await getCollection('topics')).sort((a, b) => a.data.order - b.data.order);
+const people = (await getCollection('people', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const albums = (await getCollection('logbook')).sort((a, b) =>
+  b.data.sortDate.localeCompare(a.data.sortDate),
+);
+const { surface, hero, stats, story, work, featured, writing, testimonials, seenOn, floor, seo } =
+  copy;
+const { peopleSection, photosSection } = copy;
+const featuredArticle = (await getEntry('articles', featured.article))!;
+const secondArticle = (await getEntry('articles', featured.second))!;
+const latest = articles.filter((a) => a.id !== featuredArticle.id).slice(0, 3);
 const stop = (id: string) => DIVE.find((d) => d.id === id)!;
+
+// One photo per album for the mosaic, newest first.
+const mosaic = albums
+  .map((a) => {
+    const first = a.data.photos.find((p) => p.kind === 'image');
+    return first && first.kind === 'image' ? { album: a, photo: first } : null;
+  })
+  .filter((m) => m !== null)
+  .slice(0, 6);
 ---
 
 <BaseLayout
@@ -31,154 +65,251 @@ const stop = (id: string) => DIVE.find((d) => d.id === id)!;
 >
   <DiverGauge stops={DIVE} />
 
-  <!-- 0 m · Surface -->
+  <!-- Surface · who I am -->
   <section
     id="surface"
     data-label={stop('surface').label}
     class="relative bg-[linear-gradient(to_bottom,#fbfdfe,#e8f1f4)] text-ink"
   >
-    <Header tone="light" class="max-md:text-foam" />
-    <div class="grid min-h-[100svh] md:grid-cols-2">
-      <figure class="relative order-1 h-[64svh] md:order-2 md:h-auto md:min-h-[100svh]">
-        <Image
-          src={portrait}
-          alt="Roanin Podkin grinning with his arms out on an old castle wall"
-          widths={[640, 960, 1400]}
-          sizes="(min-width: 768px) 50vw, 100vw"
-          quality={72}
-          layout="none"
-          class="absolute inset-0 h-full w-full object-cover object-[50%_28%]"
-          loading="eager"
-          fetchpriority="high"
-        />
-        <div
-          class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-ink/55 to-transparent md:hidden"
-          aria-hidden="true"
-        ></div>
-        <div
-          class="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#e8f1f4] to-transparent md:hidden"
-          aria-hidden="true"
-        ></div>
-      </figure>
-      <div class="order-2 flex items-center px-6 pb-28 md:order-1 md:px-12 md:pt-24 lg:px-16 xl:px-24">
-        <div class="max-w-xl">
-          <p class="eyebrow text-tan-deep">{surface.eyebrow}</p>
-          <h1 class="mt-4 font-display text-[clamp(3.4rem,8vw,7.2rem)] leading-[0.9] tracking-[-0.025em]">
-            Roanin
-            <br />
-            Podkin
-          </h1>
-          <p class="mt-7 max-w-lg text-lg leading-relaxed text-ink/80 md:text-xl">
-            {surface.intro}
-          </p>
-          <div class="mt-9 flex flex-wrap gap-3">
-            <a href={`mailto:${SITE.email}`} class="btn btn-ink">
-              Email me
-            </a>
-            <a href={SITE.linkedin} rel="me noopener" class="btn btn-ghost">
-              LinkedIn
-            </a>
-          </div>
+    <Header tone="light" />
+    <div class="wrap grid items-center gap-x-14 gap-y-12 pt-28 pb-10 lg:min-h-[86svh] lg:grid-cols-[1fr_1.08fr] lg:pt-32">
+      <div class="max-w-xl">
+        <p class="eyebrow text-tan-deep">{surface.eyebrow}</p>
+        <h1 class="mt-4 font-display text-[clamp(3.4rem,8vw,6.8rem)] leading-[0.9] tracking-[-0.025em]">
+          Roanin
+          <br />
+          Podkin
+        </h1>
+        <p class="mt-7 max-w-lg text-lg leading-relaxed text-ink/80 md:text-xl">{surface.intro}</p>
+        <div class="mt-9 flex flex-wrap gap-3">
+          <a href={href('/about/')} class="btn btn-ink text-base">
+            {surface.ctaPrimary}
+          </a>
+          <a href={href('/contact/')} class="btn btn-ghost text-base">
+            {surface.ctaSecondary}
+          </a>
         </div>
       </div>
+
+      <!-- Three real photos: doing the work, with a mentor, and off the clock. -->
+      <div class="relative mx-auto w-full max-w-2xl pb-16 sm:pb-20 lg:pb-24">
+        <figure class="relative overflow-hidden rounded-[1.75rem] bg-white shadow-[0_40px_70px_-40px_rgba(11,27,43,0.55)] ring-1 ring-ink/10">
+          <Image
+            src={talk}
+            alt={hero.main.alt}
+            widths={[640, 960, 1280, 1600]}
+            sizes="(min-width: 1024px) 46vw, 92vw"
+            quality={72}
+            layout="none"
+            class="aspect-[4/3] w-full object-cover object-[32%_40%]"
+            loading="eager"
+            fetchpriority="high"
+          />
+          <figcaption class="absolute top-3 left-3 max-w-[85%] rounded-full bg-abyss/80 px-4 py-1.5 text-[0.72rem] leading-tight text-foam backdrop-blur">
+            {hero.main.caption}
+          </figcaption>
+        </figure>
+        <figure class="absolute right-2 bottom-0 w-[42%] rotate-[2.5deg] overflow-hidden rounded-2xl bg-white p-1.5 shadow-[0_30px_50px_-30px_rgba(11,27,43,0.7)] ring-1 ring-ink/10 sm:right-6">
+          <Image
+            src={withDennis}
+            alt={hero.with.alt}
+            widths={[320, 480, 640]}
+            sizes="(min-width: 1024px) 20vw, 40vw"
+            quality={70}
+            layout="none"
+            class="aspect-[16/10] w-full rounded-xl object-cover object-[60%_30%]"
+            loading="eager"
+          />
+          <figcaption class="px-2 pt-2 pb-1 text-[0.7rem] leading-tight text-ink/70">
+            {hero.with.caption}
+          </figcaption>
+        </figure>
+        <figure class="absolute bottom-2 left-2 w-[27%] -rotate-[4deg] overflow-hidden rounded-2xl bg-white p-1.5 shadow-[0_30px_50px_-30px_rgba(11,27,43,0.7)] ring-1 ring-ink/10 sm:left-6">
+          <Image
+            src={portrait}
+            alt={hero.portrait.alt}
+            widths={[240, 360, 480]}
+            sizes="(min-width: 1024px) 13vw, 26vw"
+            quality={70}
+            layout="none"
+            class="aspect-[3/4] w-full rounded-xl object-cover object-[50%_22%]"
+            loading="eager"
+          />
+          <figcaption class="px-2 pt-2 pb-1 text-[0.7rem] leading-tight text-ink/70">
+            {hero.portrait.caption}
+          </figcaption>
+        </figure>
+      </div>
     </div>
-    <a
-      href="#islands"
-      class="absolute bottom-28 left-12 z-10 hidden items-center gap-2 text-sm text-ink/60 transition hover:text-ink md:flex lg:left-16 xl:left-24"
-    >
-      <span>{surface.scrollCue}</span>
-      <span class="inline-block [animation:bob_2.4s_ease-in-out_infinite]" aria-hidden="true">
-        ↓
-      </span>
-    </a>
+
+    <!-- Four numbers, each linked to its receipt. -->
+    <div class="wrap relative z-10 pb-28 md:pb-36">
+      <ul
+        class="grid grid-cols-2 gap-3 lg:grid-cols-4"
+        aria-label="Four numbers, each linked to its proof"
+      >
+        {stats.map((s) => (
+          <li>
+            <a
+              href={href(s.path)}
+              class="group flex h-full flex-col rounded-2xl bg-white/70 p-5 ring-1 ring-ink/10 transition hover:bg-white"
+            >
+              <span class="font-display text-4xl leading-none tracking-tight md:text-5xl">
+                {s.value}
+              </span>
+              <span class="mt-3 text-sm leading-snug text-ink/75">{s.label}</span>
+              <span class="eyebrow mt-auto pt-4 text-tan-deep">See the proof →</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
     <Waterline fill="#2f6482" position="bottom" />
   </section>
 
-  <!-- 10 m · The islands -->
+  <!-- My story · the islands -->
   <IslandsSection
     stories={stories}
-    id="islands"
-    label={stop('islands').label}
-    heading={islands.heading}
-    lede={islands.lede}
-  />
+    id="story"
+    label={stop('story').label}
+    eyebrow={story.aka}
+    heading={story.heading}
+    reader={false}
+  >
+    <p class="mt-5 max-w-2xl leading-relaxed text-foam/90 drop-shadow md:text-lg">{story.body}</p>
+    <p class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+      <a href={href('/about/')} class="btn btn-foam">
+        {story.cta}
+      </a>
+      <span class="text-sm text-foam/75 drop-shadow">{story.chartLede}</span>
+    </p>
+  </IslandsSection>
 
-  <!-- 24 m · Now -->
+  <!-- What I do -->
   <section
-    id="now"
-    data-label={stop('now').label}
-    class="relative overflow-hidden bg-[linear-gradient(to_bottom,#1c4570,var(--color-sea-700))] pt-24 pb-28 text-foam md:pt-32"
+    id="work"
+    data-label={stop('work').label}
+    class="relative overflow-hidden bg-[linear-gradient(to_bottom,#1c4570,var(--color-sea-600))] pt-24 pb-24 text-foam md:pt-28"
   >
     <div class="wrap">
-      <SectionHead eyebrow="Now" heading={now.heading} />
-
-      <div class="reveal mt-12 grid gap-10 rounded-[2rem] bg-white/[0.04] p-7 ring-1 ring-white/10 md:p-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
-        <div>
-          <a
-            href={SITE.avoca}
-            rel="noopener"
-            class="inline-block text-foam transition hover:text-tan [&_svg]:h-9 [&_svg]:w-auto md:[&_svg]:h-11"
-            aria-label="Avoca"
-            set:html={avocaLogo}
-          />
-          <p class="mt-6 max-w-xl text-lg leading-relaxed text-foam/90 md:text-xl">
-            {now.avoca.what}
-          </p>
-          <p class="mt-4 max-w-xl leading-relaxed text-foam/80">{now.avoca.myRole}</p>
-          <p class="mt-4 max-w-xl leading-relaxed text-foam/80">{now.avoca.why}</p>
-          <figure class="mt-8 flex items-center gap-4">
-            <Image
-              src={chefHat}
-              alt="Roanin in a chef hat holding up one finger in front of the Avoca West sign"
-              width={192}
-              height={240}
-              layout="none"
-              class="h-24 w-[4.8rem] rounded-xl object-cover ring-1 ring-white/15"
-            />
-            <figcaption class="max-w-[16rem] text-sm leading-snug text-foam/70">
-              {now.avoca.badge}
-            </figcaption>
-          </figure>
-        </div>
-        <aside class="self-center rounded-3xl bg-sand-100 p-7 text-ink shadow-[0_40px_60px_-40px_rgba(0,0,0,0.7)] md:p-8">
-          <p class="eyebrow text-tan-deep">For owners</p>
-          <p class="mt-3 font-display text-2xl leading-snug">{now.avoca.forOwners}</p>
-          <a href={SITE.booking} rel="noopener" class="btn btn-lagoon mt-6 w-full text-base">
-            {now.avoca.cta}
-          </a>
-          <p class="mt-3 text-center text-sm text-ink/60">{now.avoca.ctaSub}</p>
-        </aside>
-      </div>
-
-      <div class="mt-16 grid gap-10 md:grid-cols-2 md:gap-14">
-        <div class="reveal">
-          <h3 class="font-display text-3xl md:text-4xl">{now.consulting.heading}</h3>
-          <p class="mt-4 leading-relaxed text-foam/85">{now.consulting.body}</p>
-          <ul class="mt-6 grid gap-2 sm:grid-cols-2">
-            {now.consulting.bullets.map((b) => (
-              <li class="flex items-center gap-3 text-foam/85">
-                <span class="h-1.5 w-1.5 rounded-full bg-tan" aria-hidden="true" />
-                {b}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div class="reveal">
-          <h3 class="font-display text-3xl md:text-4xl">{now.project.heading}</h3>
-          <p class="mt-4 leading-relaxed text-foam/85">{now.project.body}</p>
-        </div>
+      <SectionHead eyebrow="Work" heading={work.heading} />
+      <div class="mt-12 grid gap-6 lg:grid-cols-3">
+        {work.cards.map((card, i) => (
+          <article class="reveal relative flex flex-col rounded-3xl bg-white/[0.05] p-7 ring-1 ring-white/10 transition hover:bg-white/[0.08]">
+            <p class="eyebrow text-tan">{card.eyebrow}</p>
+            {i === 0 ? (
+              <h3 class="mt-4">
+                <span class="sr-only">{card.title}</span>
+                <span
+                  class="block text-foam [&_svg]:h-8 [&_svg]:w-auto"
+                  aria-hidden="true"
+                  set:html={avocaLogo}
+                />
+              </h3>
+            ) : (
+              <h3 class="mt-3 font-display text-3xl">{card.title}</h3>
+            )}
+            <p class="mt-4 flex-1 leading-relaxed text-foam/85">{card.body}</p>
+            {i === 0 && (
+              <figure class="mt-6 flex items-center gap-4">
+                <Image
+                  src={chefHat}
+                  alt="Roanin in a chef hat holding up one finger in front of the Avoca West sign"
+                  width={144}
+                  height={180}
+                  layout="none"
+                  class="h-20 w-16 rounded-xl object-cover ring-1 ring-white/15"
+                />
+                <figcaption class="text-sm leading-snug text-foam/75">
+                  {copy.now.avoca.badge}
+                </figcaption>
+              </figure>
+            )}
+            <a
+              href={href(card.path)}
+              class="link-tan mt-6 inline-block after:absolute after:inset-0"
+            >
+              {card.cta} →
+            </a>
+          </article>
+        ))}
       </div>
     </div>
   </section>
 
-  <!-- 32 m · What people say -->
+  <!-- Featured recording + latest writing -->
   <section
-    id="voices"
-    data-label={stop('voices').label}
-    class="relative bg-sea-700 pt-8 pb-28 text-foam"
+    id="writing"
+    data-label={stop('writing').label}
+    class="relative bg-[linear-gradient(to_bottom,var(--color-sea-600),var(--color-sea-700))] pt-8 pb-24 text-foam"
   >
     <div class="wrap">
-      <SectionHead heading={testimonials.heading} lede={testimonials.lede} />
+      <div class="grid items-center gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
+        <div class="reveal">
+          <MediaEmbed
+            media={featuredArticle.data.media[0]}
+            poster={featuredArticle.data.cover}
+            posterAlt={featuredArticle.data.coverAlt}
+          />
+        </div>
+        <div class="reveal">
+          <p class="eyebrow text-tan">Featured recording</p>
+          <h2 class="mt-3 font-display text-[clamp(2.4rem,5vw,4rem)] leading-[1.02]">
+            {featured.heading}
+          </h2>
+          <p class="mt-5 leading-relaxed text-foam/85 md:text-lg">{featured.lede}</p>
+          <ul class="mt-6 space-y-2">
+            <li>
+              <a href={href(`/${featuredArticle.id}/`)} class="link-tan">
+                Read the write-up of episode one →
+              </a>
+            </li>
+            <li>
+              <a href={href(`/${secondArticle.id}/`)} class="link-tan">
+                The second tape: Denver airport, the next night →
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-24 flex flex-wrap items-end justify-between gap-6">
+        <SectionHead eyebrow="Blog" heading={writing.heading} lede={writing.lede} />
+        <a href={href('/blog/')} class="btn btn-ghost">
+          {writing.cta}
+        </a>
+      </div>
+      <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {latest.map((a) => (
+          <div class="reveal">
+            <ArticleCard article={a} tone="dark" />
+          </div>
+        ))}
+      </div>
+      <ul class="mt-10 flex flex-wrap items-center gap-2" aria-label="Topics">
+        <li class="eyebrow mr-2 text-foam/55">Topics</li>
+        {topics.map((t) => (
+          <li>
+            <a
+              href={href(`/topics/${t.id}/`)}
+              class="inline-block rounded-full border border-foam/25 px-4 py-1.5 text-sm transition hover:border-foam/70"
+            >
+              {t.data.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- What people say + written up by others -->
+  <section
+    id="proof"
+    data-label={stop('proof').label}
+    class="relative bg-sea-700 pt-8 pb-24 text-foam"
+  >
+    <div class="wrap">
+      <SectionHead eyebrow="Proof" heading={testimonials.heading} lede={testimonials.lede} />
       <div class="mt-12 grid gap-6 lg:grid-cols-3">
         {testimonials.items.map((t, i) => (
           <figure
@@ -190,8 +321,8 @@ const stop = (id: string) => DIVE.find((d) => d.id === id)!;
             <figcaption class="mt-8 flex items-center gap-4">
               {i === 2 && (
                 <Image
-                  src={dennis}
-                  alt="Roanin and Dennis Yu recording episode one"
+                  src={withDennis}
+                  alt=""
                   width={112}
                   height={112}
                   layout="none"
@@ -201,24 +332,119 @@ const stop = (id: string) => DIVE.find((d) => d.id === id)!;
               <div class="text-sm">
                 <p class="font-medium text-foam">
                   {'href' in t && t.href ? (
-                    <a href={t.href} rel="noopener" class="link">
+                    <a href={href(t.href)} rel="noopener" class="link">
                       {t.name}
                     </a>
                   ) : (
                     t.name
                   )}
                 </p>
-                <p class="text-foam/65">{t.title}</p>
-                <p class="mt-1 text-foam/45">{t.context}</p>
+                <p class="text-foam/70">{t.title}</p>
+                <p class="mt-1 text-foam/55">{t.context}</p>
               </div>
             </figcaption>
           </figure>
         ))}
       </div>
+
+      <div class="reveal mt-16 rounded-[2rem] bg-white/[0.04] p-7 ring-1 ring-white/10 md:p-10">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <h3 class="font-display text-3xl md:text-4xl">{seenOn.heading}</h3>
+          <a href={href('/proof/')} class="link-tan">
+            All proof and mentions →
+          </a>
+        </div>
+        <ul class="mt-6 divide-y divide-foam/10 border-y border-foam/10">
+          {seenOn.items.map((item) => (
+            <li>
+              <a
+                href={item.url}
+                rel="noopener"
+                class="group grid gap-1 py-5 md:grid-cols-[12rem_1fr] md:gap-6"
+              >
+                <span class="eyebrow pt-1 text-tan">{item.publisher}</span>
+                <span>
+                  <span class="block font-display text-2xl group-hover:underline group-hover:decoration-tan group-hover:underline-offset-4">
+                    {item.title}
+                  </span>
+                  <span class="mt-1 block text-sm text-foam/70">{item.note}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   </section>
 
-  <!-- 40 m · The floor -->
+  <!-- People -->
+  <section
+    id="people"
+    data-label={stop('people').label}
+    class="relative bg-[linear-gradient(to_bottom,var(--color-sea-700),#081a3a)] pt-8 pb-24 text-foam"
+  >
+    <div class="wrap">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <SectionHead eyebrow="People" heading={peopleSection.heading} lede={peopleSection.lede} />
+        <a href={href('/people/')} class="btn btn-ghost">
+          Everyone
+        </a>
+      </div>
+      <div class="mt-10 grid gap-6 lg:grid-cols-2">
+        {people.map((p) => (
+          <div class="reveal">
+            <PersonCard person={p} tone="dark" />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Off the clock · the logbook -->
+  <section
+    id="photos"
+    data-label={stop('photos').label}
+    class="relative bg-[#081a3a] pt-8 pb-24 text-foam"
+  >
+    <div class="wrap">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <SectionHead
+          eyebrow={`Photos · ${photosSection.aka}`}
+          heading={photosSection.heading}
+          lede={photosSection.lede}
+        />
+        <a href={href('/logbook/')} class="btn btn-ghost">
+          {photosSection.cta}
+        </a>
+      </div>
+      <ul class="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+        {mosaic.map(({ album, photo }) => (
+          <li class="reveal">
+            <a
+              href={href(`/logbook/${album.id.split('/')[0]}/`)}
+              class="group relative block overflow-hidden rounded-2xl ring-1 ring-white/10"
+            >
+              <Image
+                src={photo.src}
+                alt={photo.alt ?? album.data.title}
+                widths={[240, 400, 560]}
+                sizes="(min-width: 1024px) 180px, (min-width: 768px) 31vw, 46vw"
+                quality={68}
+                layout="none"
+                class="aspect-[3/4] w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+                loading="lazy"
+              />
+              <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-abyss/90 to-transparent px-3 pt-10 pb-3 text-sm">
+                {album.data.title}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- The floor · say hello -->
   <section
     id="floor"
     data-label={stop('floor').label}
@@ -235,10 +461,10 @@ const stop = (id: string) => DIVE.find((d) => d.id === id)!;
       loading="lazy"
     />
     <div
-      class="absolute inset-0 bg-gradient-to-t from-abyss via-abyss/60 to-sea-500/10"
+      class="absolute inset-0 bg-gradient-to-t from-abyss via-abyss/70 to-[#081a3a]/40"
       aria-hidden="true"
     ></div>
-    <div class="wrap relative pt-[55svh] pb-8">
+    <div class="wrap relative pt-[45svh]">
       <div class="reveal max-w-3xl">
         <p class="eyebrow text-tan">{floor.heading}</p>
         <p class="mt-5 font-display text-[clamp(2rem,4.6vw,4rem)] leading-[1.08]">{floor.line}</p>
@@ -249,27 +475,14 @@ const stop = (id: string) => DIVE.find((d) => d.id === id)!;
           <a href={SITE.linkedin} rel="me noopener" class="btn btn-ghost text-base">
             LinkedIn
           </a>
+          <a href={href('/for-owners/')} class="btn btn-lagoon text-base">
+            Run a home-service business?
+          </a>
         </div>
-        <p class="mt-5 text-sm text-foam/60">{SITE.email}</p>
       </div>
-      <footer class="mt-20 flex flex-col gap-4 border-t border-foam/15 pt-6 text-sm text-foam/60 md:flex-row md:items-center md:justify-between">
-        <nav aria-label="Footer" class="flex flex-wrap gap-x-6 gap-y-2">
-          {NAV.map((n) => (
-            <a href={href(n.path)} class="hover:text-foam">
-              {n.label}
-            </a>
-          ))}
-          <a href={href('/contact/')} class="hover:text-foam">
-            Contact
-          </a>
-        </nav>
-        <p>
-          &copy; {year} {SITE.name} ·{' '}
-          <a href="#surface" class="hover:text-foam">
-            Back to the surface ↑
-          </a>
-        </p>
-      </footer>
+    </div>
+    <div class="relative">
+      <Footer bare />
     </div>
   </section>
 </BaseLayout>

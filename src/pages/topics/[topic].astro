@@ -1,0 +1,138 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { SITE } from '../../consts';
+import { href } from '../../lib/url';
+import { crumbsNode } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const topics = await getCollection('topics');
+  return topics.map((topic) => ({ params: { topic: topic.id }, props: { topic } }));
+}
+
+const { topic } = Astro.props;
+const { Content } = await render(topic);
+const articles = (
+  await getCollection(
+    'articles',
+    ({ data }) => !data.draft && data.topics.some((t) => t.id === topic.id),
+  )
+).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const stories = (
+  await getCollection(
+    'stories',
+    ({ data }) => !data.draft && data.topics.some((t) => t.id === topic.id),
+  )
+).sort((a, b) => a.data.order - b.data.order);
+const others = (await getCollection('topics'))
+  .filter((t) => t.id !== topic.id)
+  .sort((a, b) => a.data.order - b.data.order);
+const url = `${SITE.url}/topics/${topic.id}/`;
+const trail: [string, string][] = [
+  ['Topics', '/topics/'],
+  [topic.data.title, `/topics/${topic.id}/`],
+];
+const hub = {
+  '@type': 'CollectionPage',
+  '@id': `${url}#webpage`,
+  url,
+  name: `${topic.data.title}: ${SITE.name}`,
+  description: topic.data.description,
+  isPartOf: { '@id': `${SITE.url}/#website` },
+  about: { '@type': 'Thing', name: topic.data.title },
+  author: { '@id': `${SITE.url}/#person` },
+  hasPart: [
+    ...articles.map((a) => ({
+      '@type': 'Article',
+      headline: a.data.title,
+      url: `${SITE.url}/${a.id}/`,
+    })),
+    ...stories.map((s) => ({
+      '@type': 'Article',
+      headline: s.data.title,
+      url: `${SITE.url}/stories/${s.id}/`,
+    })),
+  ],
+};
+---
+
+<BaseLayout
+  title={topic.data.title}
+  description={topic.data.description}
+  current="/topics/"
+  bodyClass="bg-sand-100"
+  jsonLd={[hub, crumbsNode(trail)]}
+>
+  <PageHero
+    trail={trail}
+    eyebrow={`Topic ${String(topic.data.order).padStart(2, '0')}`}
+    heading={topic.data.title}
+    lede={topic.data.tagline}
+  />
+
+  <section class="py-16">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_20rem] lg:gap-20">
+      <div class="prose prose-sand prose-lg max-w-[68ch] prose-headings:font-display prose-p:leading-[1.75]">
+        <h2>Where I stand</h2>
+        <Content />
+      </div>
+      <aside class="self-start rounded-3xl bg-white/60 p-7 ring-1 ring-ink/10">
+        <p class="eyebrow text-tan-deep">Other topics</p>
+        <ul class="mt-4 space-y-3">
+          {others.map((t) => (
+            <li>
+              <a href={href(`/topics/${t.id}/`)} class="link font-display text-xl">
+                {t.data.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  {articles.length > 0 && (
+    <section class="pb-16" aria-labelledby="topic-articles">
+      <div class="wrap">
+        <h2 id="topic-articles" class="font-display text-3xl md:text-4xl">
+          Articles
+        </h2>
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {articles.map((a) => (
+            <ArticleCard article={a} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {stories.length > 0 && (
+    <section class="pb-20" aria-labelledby="topic-stories">
+      <div class="wrap">
+        <h2 id="topic-stories" class="font-display text-3xl md:text-4xl">
+          Chapters of my story
+        </h2>
+        <ol class="mt-6 divide-y divide-ink/10 border-y border-ink/10">
+          {stories.map((s) => (
+            <li>
+              <a
+                href={href(`/stories/${s.id}/`)}
+                class="group grid items-baseline gap-2 py-5 transition hover:bg-white/50 md:grid-cols-[1fr_auto] md:gap-6"
+              >
+                <span>
+                  <span class="block font-display text-2xl group-hover:underline group-hover:decoration-tan group-hover:underline-offset-4">
+                    {s.data.title}
+                  </span>
+                  <span class="mt-1 block text-ink/70">{s.data.excerpt}</span>
+                </span>
+                <span class="eyebrow text-ink/55">{s.data.dateLabel}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+</BaseLayout>

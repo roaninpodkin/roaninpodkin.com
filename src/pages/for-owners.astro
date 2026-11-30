@@ -1,0 +1,127 @@
+---
+/** The money page: one audience, one next step. Articles on sales link up to it. */
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { SITE } from '../consts';
+import { href } from '../lib/url';
+import { crumbsNode } from '../lib/schema';
+import copy from '../content/copy.json';
+import avocaLogo from '../assets/avoca-logo.svg?raw';
+import crew from '../content/logbook/bierstadt-aug-2026/00-summit-crew.jpg';
+
+const page = copy.forOwners;
+const trail: [string, string][] = [[page.title, '/for-owners/']];
+const articles = (
+  await getCollection(
+    'articles',
+    ({ data }) => !data.draft && data.topics[0].id === 'trust-first-sales',
+  )
+)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+---
+
+<BaseLayout
+  title={page.title}
+  description={page.description}
+  current="/for-owners/"
+  bodyClass="bg-sand-100"
+  jsonLd={[crumbsNode(trail)]}
+>
+  <PageHero trail={trail} eyebrow="For home-service owners" heading={page.heading} lede={page.lede}>
+    <div class="mt-8 flex flex-wrap items-center gap-4">
+      <a href={SITE.booking} rel="noopener" class="btn btn-lagoon text-base">
+        {page.cta}
+      </a>
+      <span class="text-sm text-foam/70">{page.ctaSub}</span>
+    </div>
+  </PageHero>
+
+  <section class="py-16">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
+      <div>
+        <a
+          href={SITE.avoca}
+          rel="noopener"
+          class="inline-block text-ink [&_svg]:h-9 [&_svg]:w-auto"
+          aria-label="Avoca"
+          set:html={avocaLogo}
+        />
+        <div class="prose prose-sand prose-lg mt-6 max-w-[60ch] prose-headings:font-display prose-p:leading-[1.75]">
+          <h2>What Avoca does</h2>
+          <p>{page.what}</p>
+          <p>{page.why}</p>
+          <h2>Why I'm not opening with a feature list</h2>
+          <p>{page.trust}</p>
+          <ul>
+            <li>
+              At one workshop of fewer than a dozen home-service companies, seven booked a demo.{' '}
+              <a href={href('/seven-icp-demos-that-workshop/')}>Here's that story</a>.
+            </li>
+            <li>
+              The next morning I climbed a 14er with those same operators.{' '}
+              <a href={href('/hiked-a-14er-with-jason-amato/')}>Here's the hike</a>.
+            </li>
+            <li>
+              What Jason Amato told me on the summit changed how I work.{' '}
+              <a href={href('/owners-buy-trust/')}>Owners buy trust</a>.
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <figure>
+          <div class="overflow-hidden rounded-[1.75rem] ring-1 ring-ink/10">
+            <Image
+              src={crew}
+              alt="Five hikers on the summit of Mt Bierstadt holding a cardboard sign reading Mt. Bierstadt 14,065"
+              widths={[480, 720, 960]}
+              sizes="(min-width: 1024px) 520px, 92vw"
+              quality={72}
+              layout="none"
+              class="aspect-[4/5] w-full object-cover object-[50%_35%]"
+            />
+          </div>
+          <figcaption class="eyebrow mt-3 text-tan-deep">
+            Mt Bierstadt, 29 August 2026, with the operators from Jason Amato's lab
+          </figcaption>
+        </figure>
+        <aside class="mt-8 rounded-3xl bg-sea-700 p-8 text-foam">
+          <p class="font-display text-2xl leading-snug">
+            Pick a slot and I'll show you what Avoca would do for a shop like yours.
+          </p>
+          <a href={SITE.booking} rel="noopener" class="btn btn-lagoon mt-6 w-full text-base">
+            {page.cta}
+          </a>
+          <p class="mt-3 text-center text-sm text-foam/70">
+            Prefer email?{' '}
+            <a href={href('/contact/')} class="link">
+              Reach me here
+            </a>
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-20" aria-labelledby="more">
+    <div class="wrap">
+      <h2 id="more" class="font-display text-3xl md:text-4xl">
+        What I've learned from owners
+      </h2>
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {articles.map((a) => (
+          <ArticleCard article={a} />
+        ))}
+      </div>
+      <p class="mt-8">
+        <a href={href('/topics/trust-first-sales/')} class="link text-sea-500">
+          Everything on trust-first sales →
+        </a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

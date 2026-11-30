@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import TopicCard from '../../components/TopicCard.astro';
+import { crumbsNode } from '../../lib/schema';
+
+const topics = (await getCollection('topics')).sort((a, b) => a.data.order - b.data.order);
+const articles = await getCollection('articles', ({ data }) => !data.draft);
+const stories = await getCollection('stories', ({ data }) => !data.draft);
+const count = (id: string) =>
+  articles.filter((a) => a.data.topics.some((t) => t.id === id)).length +
+  stories.filter((s) => s.data.topics.some((t) => t.id === id)).length;
+const trail: [string, string][] = [['Topics', '/topics/']];
+---
+
+<BaseLayout
+  title="Topics"
+  description="The four things Roanin Podkin writes about: trust-first sales, real proof, practical AI, and life by design. Each topic gathers its articles and stories."
+  current="/topics/"
+  bodyClass="bg-sand-100"
+  jsonLd={[crumbsNode(trail)]}
+>
+  <PageHero
+    trail={trail}
+    eyebrow="Topics"
+    aka="The chart legend"
+    heading="What I write about"
+    lede="Four topics. Each one has a home page that explains where I stand and gathers every article and story that belongs to it."
+  />
+  <section class="py-16">
+    <div class="wrap grid gap-6 md:grid-cols-2">
+      {topics.map((t) => (
+        <TopicCard topic={t} count={count(t.id)} as="h2" />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

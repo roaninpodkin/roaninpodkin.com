@@ -22,26 +22,26 @@ const light = tone === 'light';
       Roanin Podkin
     </a>
 
-    <nav aria-label="Main" class="hidden items-center gap-7 text-sm md:flex">
+    <nav aria-label="Main" class="hidden items-center gap-6 text-sm lg:flex">
       {NAV.map((n) => (
         <a
           href={href(n.path)}
           aria-current={current === n.path ? 'page' : undefined}
-          class="opacity-75 transition hover:opacity-100 aria-[current=page]:underline aria-[current=page]:decoration-tan aria-[current=page]:underline-offset-8 aria-[current=page]:opacity-100"
+          class="opacity-80 transition hover:opacity-100 aria-[current=page]:underline aria-[current=page]:decoration-tan aria-[current=page]:underline-offset-8 aria-[current=page]:opacity-100"
         >
           {n.label}
         </a>
       ))}
-      <span class="h-4 w-px bg-current opacity-30" aria-hidden="true"></span>
-      <a href={`mailto:${SITE.email}`} class="opacity-75 transition hover:opacity-100">
-        Email
-      </a>
-      <a href={SITE.linkedin} rel="me noopener" class="opacity-75 transition hover:opacity-100">
-        LinkedIn
+      <a
+        href={href('/contact/')}
+        aria-current={current === '/contact/' ? 'page' : undefined}
+        class="rounded-full border border-current/35 px-4 py-1.5 transition hover:border-current/80"
+      >
+        Contact
       </a>
     </nav>
 
-    <details class="relative md:hidden">
+    <details class="relative lg:hidden">
       <summary class="cursor-pointer list-none rounded-full border border-current/30 px-3.5 py-1.5 text-sm select-none">
         Menu
       </summary>
@@ -54,6 +54,9 @@ const light = tone === 'light';
             {n.label}
           </a>
         ))}
+        <a href={href('/contact/')} class="block rounded-xl px-3 py-2 hover:bg-white/10">
+          Contact
+        </a>
         <div class="my-1 h-px bg-white/10"></div>
         <a href={`mailto:${SITE.email}`} class="block rounded-xl px-3 py-2 hover:bg-white/10">
           Email

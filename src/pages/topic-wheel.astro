@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import TopicWheel from '../components/TopicWheel.astro';
+import BranchOutline from '../components/BranchOutline.astro';
+import { getBranches, MONEY_PAGE } from '../lib/tree';
+import { href } from '../lib/url';
+import { crumbsNode } from '../lib/schema';
+
+const branches = await getBranches();
+const trail: [string, string][] = [['Topic wheel', '/topic-wheel/']];
+---
+
+<BaseLayout
+  title="Topic wheel"
+  description="Roanin Podkin's topic wheel: the offer at the center, the four topics he writes about, and every story and article around them. Each part is a link."
+  bodyClass="bg-sand-100"
+  jsonLd={[crumbsNode(trail)]}
+>
+  <PageHero
+    trail={trail}
+    eyebrow="Topic wheel"
+    aka="The helm"
+    heading="What I talk about, on one wheel"
+    lede="You probably found me from the outside in: a story, then a topic, then what I do. I publish from the inside out. Every part of the wheel is a link."
+  />
+  <section class="py-16">
+    <div class="wrap grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
+      <TopicWheel branches={branches} />
+      <div class="prose prose-sand prose-lg max-w-[56ch] prose-headings:font-display">
+        <h2>How to read it</h2>
+        <ul>
+          <li>
+            <strong>The center is what I do.</strong> If you run a home-service business, the next
+            step is <a href={href(MONEY_PAGE.path)}>booking time with me</a>.
+          </li>
+          <li>
+            <strong>The four segments are how I think.</strong> Each one is a topic with a page that
+            says where I stand.
+          </li>
+          <li>
+            <strong>The stories and articles are why.</strong> They sit around the wheel, listed
+            below, and each one belongs to exactly one topic.
+          </li>
+        </ul>
+        <p>
+          The wheel is the legend. The <a href={href('/money-tree/')}>money tree</a> is the map of
+          which pages lead where, and the <a href={href('/seo-tree/')}>site tree</a> is the full
+          directory.
+        </p>
+      </div>
+    </div>
+  </section>
+  <section class="pb-20" aria-labelledby="chips">
+    <div class="wrap">
+      <h2 id="chips" class="font-display text-4xl">
+        Every story and article, by topic
+      </h2>
+      <div class="mt-8">
+        <BranchOutline branches={branches} />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

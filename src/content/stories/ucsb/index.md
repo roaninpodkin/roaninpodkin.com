@@ -7,6 +7,7 @@ excerpt: Economics, a semester in Madrid, and friends I got lucky with.
 order: 3
 cover: ../../logbook/santa-barbara/ucsb-friends.jpg
 coverAlt: Class of 2026. Lucky to have great friends.
+topics: [life-by-design]
 chart: { x: 345, y: 255, r: 26, seed: 37, labelAt: r }
 ---
 

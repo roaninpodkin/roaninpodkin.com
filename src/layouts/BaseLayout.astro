@@ -15,6 +15,9 @@ interface Props extends SEOProps {
   chrome?: boolean;
 }
 const { tone = 'dark', current = '', bodyClass = '', chrome = true, ...seo } = Astro.props;
+// Preview builds live under a sub-path. Markdown is written with root-relative
+// links ("/about/"), so on preview builds only, a small script adds the prefix.
+const previewBase = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <!doctype html>
@@ -25,7 +28,7 @@ const { tone = 'dark', current = '', bodyClass = '', chrome = true, ...seo } = A
       document.documentElement.classList.remove('no-js');
     </script>
   </head>
-  <body class={`flex min-h-dvh flex-col ${bodyClass}`}>
+  <body id="top" class={`flex min-h-dvh flex-col ${bodyClass}`}>
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-foam"
@@ -37,6 +40,14 @@ const { tone = 'dark', current = '', bodyClass = '', chrome = true, ...seo } = A
       <slot />
     </main>
     {chrome && <Footer />}
+    {previewBase && <script is:inline define:vars={{ previewBase }}>
+      document.querySelectorAll('.prose a[href^="/"]').forEach((a) => {
+        const to = a.getAttribute('href');
+        if (!to.startsWith('//') && !to.startsWith(previewBase + '/')) {
+          a.setAttribute('href', previewBase + to);
+        }
+      });
+    </script>}
     <script>
       // Scroll reveal
       const els = document.querySelectorAll<HTMLElement>('.reveal');

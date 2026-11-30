@@ -1,7 +1,9 @@
 ---
 import { Image, getImage } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
+import { getEntries, type CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { articleNode, crumbsNode } from '../lib/schema';
 import { SITE } from '../consts';
 import { href } from '../lib/url';
 import { islandPath } from '../lib/chart';
@@ -37,29 +39,37 @@ const eyebrow = [quest ? 'Side quests' : `Island ${pad(index)} of ${pad(total)}`
   .filter((p) => p && p.trim())
   .join(' · ');
 
-const article = {
-  '@type': 'Article',
+const topics = await getEntries(story.data.topics);
+// Short excerpts make thin search snippets, so say what the page is as well.
+const description =
+  excerpt.length >= 70
+    ? excerpt
+    : `${excerpt} ${title}, a chapter of Roanin Podkin's story${dateLabel ? ` (${dateLabel})` : ''}.`;
+const trail: [string, string][] = [
+  ['Stories', '/stories/'],
+  [title, `/stories/${story.id}/`],
+];
+const article = articleNode({
+  url,
   headline: title,
-  description: excerpt,
-  datePublished: published.toISOString(),
-  about: { '@type': 'Event', name: title, startDate: date.toISOString().slice(0, 10) },
-  author: { '@id': `${SITE.url}/#person` },
-  mainEntityOfPage: url,
-  ...(og ? { image: new URL(og, SITE.url).href } : {}),
-};
-const crumbs = {
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
-    { '@type': 'ListItem', position: 2, name: 'Stories', item: `${SITE.url}/stories/` },
-    { '@type': 'ListItem', position: 3, name: title, item: url },
+  description,
+  published,
+  image: og ? new URL(og, SITE.url).href : undefined,
+  about: [
+    { '@type': 'Event', name: title, startDate: date.toISOString().slice(0, 10) },
+    ...topics.map((t) => ({
+      '@type': 'Thing',
+      name: t.data.title,
+      url: `${SITE.url}/topics/${t.id}/`,
+    })),
   ],
-};
+});
+const crumbs = crumbsNode(trail);
 ---
 
 <BaseLayout
   title={title}
-  description={excerpt}
+  description={description}
   type="article"
   tone="light"
   current="/stories/"
@@ -69,9 +79,10 @@ const crumbs = {
   published={published}
   jsonLd={[article, crumbs]}
 >
-  <article class="pt-32 pb-24">
+  <article class="pt-28 pb-24">
     <header class="wrap">
-      <div class="flex items-start gap-5">
+      <Breadcrumbs trail={trail} />
+      <div class="mt-8 flex items-start gap-5">
         <svg class="mt-1 h-16 w-16 shrink-0" viewBox="-40 -40 80 80" aria-hidden="true">
           <circle r="36" fill="var(--color-lagoon)" fill-opacity="0.22"></circle>
           <path
@@ -156,10 +167,15 @@ const crumbs = {
           <span />
         )}
       </div>
-      <p class="mt-8 text-center">
+      <p class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-center">
         <a href={href('/stories/')} class="link text-sea-600">
           Back to the chart
         </a>
+        {topics.map((t) => (
+          <a href={href(`/topics/${t.id}/`)} class="link text-sea-600">
+            More on {t.data.title.toLowerCase()}
+          </a>
+        ))}
       </p>
     </nav>
   </article>

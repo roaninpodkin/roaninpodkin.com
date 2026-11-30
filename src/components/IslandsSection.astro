@@ -18,6 +18,14 @@ interface Props {
   lede?: string;
   /** Render the heading as the page h1 (on /stories/). */
   asPage?: boolean;
+  /** Small label above the heading. */
+  eyebrow?: string;
+  /**
+   * The slide-in reader. When on, story bodies are rendered into a hidden
+   * container for it. The home page turns it off so story text lives only on
+   * the story pages, and each island is a plain link.
+   */
+  reader?: boolean;
   class?: string;
 }
 const {
@@ -27,15 +35,17 @@ const {
   heading,
   lede,
   asPage = false,
+  eyebrow,
+  reader = true,
   class: cls = '',
 } = Astro.props;
 
 const chain = stories.filter((s) => !s.data.quest).sort((a, b) => a.data.order - b.data.order);
 const quests = stories.find((s) => s.data.quest);
 const ordered = quests ? [...chain, quests] : chain;
-const rendered = await Promise.all(
-  ordered.map(async (s) => ({ s, Content: (await render(s)).Content })),
-);
+const rendered = reader
+  ? await Promise.all(ordered.map(async (s) => ({ s, Content: (await render(s)).Content })))
+  : [];
 const pad = (n: number) => String(n).padStart(2, '0');
 const meta = (...parts: (string | undefined)[]) => parts.filter((p) => p && p.trim()).join(' · ');
 const Heading = asPage ? 'h1' : 'h2';
@@ -53,59 +63,62 @@ const Heading = asPage ? 'h1' : 'h2';
   ></div>
   <div class="wrap relative pt-28 pb-24 md:pt-32 md:pb-28">
     <div class="reveal max-w-2xl">
-      {asPage && <p class="eyebrow text-tan">Stories</p>}
+      {(eyebrow || asPage) && <p class="eyebrow text-tan">{eyebrow ?? 'Stories'}</p>}
       <Heading class="font-display text-[clamp(2.6rem,5.5vw,4.5rem)] leading-[1.02] drop-shadow">
         {heading}
       </Heading>
       {lede && <p class="mt-4 max-w-xl text-lg text-foam/85 drop-shadow md:text-xl">{lede}</p>}
+      <slot />
     </div>
     <div class="reveal mt-8 md:mt-4">
       <SeaChart chain={chain} quests={quests} />
     </div>
   </div>
 
-  <!-- Story bodies, hidden until an island is opened. Also what search engines read. -->
-  <div hidden>
-    {rendered.map(({ s, Content }, i) => {
-      const { title, place, dateLabel, excerpt, showExcerpt, cover, coverAlt, quest } = s.data;
-      const eyebrow = meta(quest ? 'Side quests' : `Island ${pad(i + 1)}`, place, dateLabel);
-      return (
-        <article
-          data-story={s.id}
-          data-eyebrow={eyebrow}
-          data-href={href(`/stories/${s.id}/`)}
-          data-quest={quest ? 'true' : 'false'}
-        >
-          <header class="px-6 pt-8 md:px-10">
-            <h2 class="font-display text-[clamp(2.2rem,4vw,3.4rem)] leading-[1.02]">{title}</h2>
-            {showExcerpt && (
-              <p class="mt-3 font-display text-xl leading-snug text-sea-600 italic md:text-2xl">
-                {excerpt}
-              </p>
+  <!-- Story bodies for the slide-in reader, hidden until an island is opened. -->
+  {reader && (
+    <div hidden>
+      {rendered.map(({ s, Content }, i) => {
+        const { title, place, dateLabel, excerpt, showExcerpt, cover, coverAlt, quest } = s.data;
+        const eyebrow = meta(quest ? 'Side quests' : `Island ${pad(i + 1)}`, place, dateLabel);
+        return (
+          <article
+            data-story={s.id}
+            data-eyebrow={eyebrow}
+            data-href={href(`/stories/${s.id}/`)}
+            data-quest={quest ? 'true' : 'false'}
+          >
+            <header class="px-6 pt-8 md:px-10">
+              <h2 class="font-display text-[clamp(2.2rem,4vw,3.4rem)] leading-[1.02]">{title}</h2>
+              {showExcerpt && (
+                <p class="mt-3 font-display text-xl leading-snug text-sea-600 italic md:text-2xl">
+                  {excerpt}
+                </p>
+              )}
+            </header>
+            {cover && (
+              <figure class="px-6 pt-6 md:px-10">
+                <Image
+                  src={cover}
+                  alt={coverAlt ?? title}
+                  widths={[480, 760, 1140]}
+                  sizes="(min-width: 768px) 580px, 92vw"
+                  quality={72}
+                  layout="none"
+                  class="max-h-[62vh] w-full rounded-2xl object-cover object-[50%_30%] ring-1 ring-ink/10"
+                  loading="lazy"
+                />
+                {coverAlt && <figcaption class="eyebrow mt-2 text-tan-deep">{coverAlt}</figcaption>}
+              </figure>
             )}
-          </header>
-          {cover && (
-            <figure class="px-6 pt-6 md:px-10">
-              <Image
-                src={cover}
-                alt={coverAlt ?? title}
-                widths={[480, 760, 1140]}
-                sizes="(min-width: 768px) 580px, 92vw"
-                quality={72}
-                layout="none"
-                class="max-h-[62vh] w-full rounded-2xl object-cover object-[50%_30%] ring-1 ring-ink/10"
-                loading="lazy"
-              />
-              {coverAlt && <figcaption class="eyebrow mt-2 text-tan-deep">{coverAlt}</figcaption>}
-            </figure>
-          )}
-          <div class="prose prose-sand px-6 pt-6 pb-10 md:px-10 prose-headings:font-display prose-p:leading-[1.7]">
-            <Content />
-          </div>
-        </article>
-      );
-    })}
-  </div>
+            <div class="prose prose-sand px-6 pt-6 pb-10 md:px-10 prose-headings:font-display prose-p:leading-[1.7]">
+              <Content />
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  )}
 
-  <StoryPanel />
+  {reader && <StoryPanel />}
 </section>

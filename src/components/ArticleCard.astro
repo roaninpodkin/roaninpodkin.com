@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { href } from '../lib/url';
+import { formatDate } from '../lib/dates';
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+  tone?: 'light' | 'dark';
+  /** Heading level for the title. */
+  as?: 'h2' | 'h3';
+}
+const { article, tone = 'light', as: Tag = 'h3' } = Astro.props;
+const { title, description, date, cover, coverAlt, media } = article.data;
+const dark = tone === 'dark';
+const hasRecording = media.length > 0;
+---
+
+<article
+  class={`group relative flex h-full flex-col overflow-hidden rounded-3xl ring-1 transition ${dark ? 'bg-white/[0.04] ring-white/10 hover:bg-white/[0.07]' : 'bg-white/60 ring-ink/10 hover:bg-white'}`}
+>
+  <div class="relative aspect-[16/10] overflow-hidden">
+    <Image
+      src={cover}
+      alt={coverAlt}
+      widths={[400, 640, 800]}
+      sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw"
+      quality={70}
+      layout="none"
+      class="h-full w-full object-cover object-[50%_30%] transition duration-500 group-hover:scale-[1.03]"
+      loading="lazy"
+    />
+    {hasRecording && (
+      <span class="eyebrow absolute top-3 left-3 rounded-full bg-abyss/80 px-3 py-1 text-foam backdrop-blur">
+        With recording
+      </span>
+    )}
+  </div>
+  <div class="flex flex-1 flex-col p-6">
+    <p class={`eyebrow ${dark ? 'text-tan' : 'text-tan-deep'}`}>
+      <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
+    </p>
+    <Tag class="mt-2 font-display text-2xl leading-snug">
+      <a href={href(`/${article.id}/`)} class="after:absolute after:inset-0">
+        {title}
+      </a>
+    </Tag>
+    <p class={`mt-3 text-sm leading-relaxed ${dark ? 'text-foam/75' : 'text-ink/75'}`}>
+      {description}
+    </p>
+  </div>
+</article>

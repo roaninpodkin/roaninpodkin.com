@@ -7,6 +7,7 @@ excerpt: Following good leaders to the application layer of AI.
 order: 7
 cover: ../../logbook/santa-barbara/avoca-september.jpg
 coverAlt: Number one rep in sales-qualified opps for September. The hat came with it.
+topics: [trust-first-sales]
 chart: { x: 270, y: 540, r: 26, seed: 83, labelAt: b }
 ---
 

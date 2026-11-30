@@ -1,0 +1,170 @@
+---
+/** The public directory of the site, for people and for AI agents. */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SiteTree from '../components/SiteTree.astro';
+import BranchOutline from '../components/BranchOutline.astro';
+import { MORE_NAV, NAV } from '../consts';
+import { getBranches, MONEY_PAGE, ROOTS } from '../lib/tree';
+import { href } from '../lib/url';
+import { crumbsNode } from '../lib/schema';
+
+const branches = await getBranches();
+const people = (await getCollection('people', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const albums = (await getCollection('logbook')).sort((a, b) =>
+  b.data.sortDate.localeCompare(a.data.sortDate),
+);
+const trail: [string, string][] = [['Site tree', '/seo-tree/']];
+---
+
+<BaseLayout
+  title="Site tree"
+  description="The map of roaninpodkin.com: what the site is about, where every page lives, and how the stories, articles and topics connect. For people and for AI agents."
+  bodyClass="bg-sand-100"
+  jsonLd={[crumbsNode(trail)]}
+>
+  <PageHero
+    trail={trail}
+    eyebrow="Site tree"
+    aka="The chart of the whole site"
+    heading="Where everything on this site lives"
+    lede="Like the map at the entrance. It shows what this site is about, where every page is, and how it all connects. It's here for people and for AI agents."
+  />
+  <section class="py-14">
+    <div class="wrap">
+      <SiteTree branches={branches} />
+      <div class="prose prose-sand mt-8 max-w-[70ch] prose-headings:font-display">
+        <h2>How to read the tree</h2>
+        <ul>
+          <li>
+            <strong>The trunk</strong> is who I am: the <a href={href('/')}>home page</a> and the{' '}
+            <a href={href('/about/')}>about page</a>.
+          </li>
+          <li>
+            <strong>The branches</strong> are the four topics, each with one page that says where I
+            stand, plus the page for <a href={href(MONEY_PAGE.path)}>home-service owners</a>.
+          </li>
+          <li>
+            <strong>The leaves</strong> are the stories and articles. Each one links up to its
+            branch.
+          </li>
+          <li>
+            <strong>The roots</strong> are proof that lives on other sites.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-14" aria-labelledby="branches">
+    <div class="wrap">
+      <h2 id="branches" class="font-display text-4xl">
+        Branches and leaves
+      </h2>
+      <div class="mt-8">
+        <BranchOutline branches={branches} />
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-20" aria-labelledby="rest">
+    <div class="wrap grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <h2 id="rest" class="font-display text-2xl">
+          Main pages
+        </h2>
+        <ul class="mt-4 space-y-2 text-sm">
+          <li>
+            <a href={href('/')} class="link">
+              Home
+            </a>
+          </li>
+          {[...NAV, ...MORE_NAV].map((n) => (
+            <li>
+              <a href={href(n.path)} class="link">
+                {n.label}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href={href(MONEY_PAGE.path)} class="link">
+              {MONEY_PAGE.label}
+            </a>
+          </li>
+          <li>
+            <a href={href('/topic-wheel/')} class="link">
+              Topic wheel
+            </a>
+          </li>
+          <li>
+            <a href={href('/money-tree/')} class="link">
+              Money tree
+            </a>
+          </li>
+          <li>
+            <a href={href('/accessibility/')} class="link">
+              Accessibility
+            </a>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="font-display text-2xl">People</h2>
+        <ul class="mt-4 space-y-2 text-sm">
+          {people.map((p) => (
+            <li>
+              <a href={href(`/people/${p.id}/`)} class="link">
+                {p.data.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h2 class="font-display text-2xl">Photo albums</h2>
+        <ul class="mt-4 space-y-2 text-sm">
+          {albums.map((a) => (
+            <li>
+              <a href={href(`/logbook/${a.id.split('/')[0]}/`)} class="link">
+                {a.data.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h2 class="font-display text-2xl">Roots, on other sites</h2>
+        <ul class="mt-4 space-y-2 text-sm">
+          {ROOTS.map((r) => (
+            <li>
+              <a href={r.url} rel="noopener" class="link">
+                {r.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <h2 class="mt-8 font-display text-2xl">For machines</h2>
+        <ul class="mt-4 space-y-2 text-sm">
+          <li>
+            <a href={href('/sitemap-index.xml')} class="link">
+              XML sitemap
+            </a>
+          </li>
+          <li>
+            <a href={href('/rss.xml')} class="link">
+              RSS feed
+            </a>
+          </li>
+          <li>
+            <a href={href('/llms.txt')} class="link">
+              llms.txt
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

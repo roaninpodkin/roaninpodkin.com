@@ -1,0 +1,150 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { SITE } from '../../consts';
+import { href } from '../../lib/url';
+import { authorRef, crumbsNode } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const people = await getCollection('people', ({ data }) => !data.draft);
+  return people.map((person) => ({ params: { person: person.id }, props: { person } }));
+}
+
+const { person } = Astro.props;
+const { name, role, relationship, description, site, sameAs, photo, photoAlt, theirPages } =
+  person.data;
+const { Content } = await render(person);
+const articles = (
+  await getCollection(
+    'articles',
+    ({ data }) => !data.draft && data.people.some((p) => p.id === person.id),
+  )
+).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const url = `${SITE.url}/people/${person.id}/`;
+const og = (
+  await getImage({
+    src: photo,
+    width: 1200,
+    height: 630,
+    fit: 'cover',
+    format: 'jpeg',
+    quality: 80,
+  })
+).src;
+const trail: [string, string][] = [
+  ['People', '/people/'],
+  [name, `/people/${person.id}/`],
+];
+// This is my page about someone else, so it is an article about them, written by me.
+// ProfilePage is reserved for a person's own profile on a site they are part of.
+const page = {
+  '@type': 'Article',
+  '@id': `${url}#article`,
+  headline: `${name} and ${SITE.name}`,
+  description,
+  url,
+  mainEntityOfPage: url,
+  author: authorRef,
+  publisher: { '@id': `${SITE.url}/#person` },
+  image: new URL(og, SITE.url).href,
+  about: {
+    '@type': 'Person',
+    name,
+    description: role,
+    url: site,
+    ...(sameAs.length ? { sameAs } : {}),
+  },
+};
+---
+
+<BaseLayout
+  title={`${name} and ${SITE.name}`}
+  description={description}
+  type="article"
+  tone="light"
+  current="/people/"
+  bodyClass="bg-sand-100"
+  image={og}
+  imageAlt={photoAlt}
+  jsonLd={[page, crumbsNode(trail)]}
+>
+  <article class="pt-28 pb-24">
+    <header class="wrap max-w-4xl">
+      <Breadcrumbs trail={trail} />
+      <p class="eyebrow mt-8 text-tan-deep">{role}</p>
+      <h1 class="mt-3 font-display text-[clamp(2.6rem,6vw,5rem)] leading-[1.02]">{name}</h1>
+      <p class="mt-5 max-w-2xl font-display text-2xl leading-snug text-sea-600 italic">
+        {relationship}
+      </p>
+    </header>
+
+    <figure class="wrap mt-10 max-w-4xl">
+      <div class="overflow-hidden rounded-[2rem] ring-1 ring-ink/10">
+        <Image
+          src={photo}
+          alt={photoAlt}
+          widths={[640, 960, 1280, 1700]}
+          sizes="(min-width: 960px) 848px, 92vw"
+          quality={72}
+          layout="none"
+          class="max-h-[70vh] w-full object-cover object-[50%_28%]"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+      <figcaption class="eyebrow mt-3 text-tan-deep">{photoAlt}</figcaption>
+    </figure>
+
+    <div class="wrap mt-12 grid max-w-4xl gap-12 lg:grid-cols-[1fr_16rem]">
+      <div class="prose prose-sand prose-lg max-w-[68ch] prose-headings:font-display prose-p:leading-[1.75]">
+        <Content />
+      </div>
+      <aside class="self-start text-sm">
+        <p class="eyebrow text-tan-deep">Find {name.split(' ')[0]}</p>
+        <ul class="mt-3 space-y-2">
+          <li>
+            <a href={site} rel="noopener" class="link">
+              {new URL(site).hostname.replace(/^www\./, '')}
+            </a>
+          </li>
+        </ul>
+        {theirPages.length > 0 && (
+          <>
+            <p class="eyebrow mt-8 text-tan-deep">What {name.split(' ')[0]} published about me</p>
+            <ul class="mt-3 space-y-2">
+              {theirPages.map((p) => (
+                <li>
+                  <a href={p.url} rel="noopener" class="link">
+                    {p.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </aside>
+    </div>
+
+    {articles.length > 0 && (
+      <section class="wrap mt-20" aria-labelledby="with-person">
+        <h2 id="with-person" class="font-display text-3xl md:text-4xl">
+          Everything I've written that involves {name.split(' ')[0]}
+        </h2>
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {articles.map((a) => (
+            <ArticleCard article={a} />
+          ))}
+        </div>
+      </section>
+    )}
+
+    <p class="wrap mt-16 max-w-4xl">
+      <a href={href('/people/')} class="link text-sea-600">
+        ← Everyone on the people page
+      </a>
+    </p>
+  </article>
+</BaseLayout>

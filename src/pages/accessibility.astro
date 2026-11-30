@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { href } from '../lib/url';
+import { crumbsNode } from '../lib/schema';
+
+const trail: [string, string][] = [['Accessibility', '/accessibility/']];
+---
+
+<BaseLayout
+  title="Accessibility"
+  description="How roaninpodkin.com is built to be usable by everyone, what standard it aims for, what is known to fall short, and how to report a problem."
+  bodyClass="bg-sand-100"
+  jsonLd={[crumbsNode(trail)]}
+>
+  <PageHero
+    trail={trail}
+    eyebrow="Accessibility"
+    heading="This site should work for everyone"
+    lede="The target is WCAG 2.2, level AA. Here is what that means on this site, and what to do if something gets in your way."
+  />
+  <section class="py-16">
+    <div class="wrap prose prose-sand prose-lg max-w-[68ch] prose-headings:font-display prose-p:leading-[1.75]">
+      <h2>What is in place</h2>
+      <ul>
+        <li>Every page works with a keyboard, and there is a skip link to the main content.</li>
+        <li>Every photo has a text description. Captions say where and when.</li>
+        <li>
+          Animation is decoration only. If your device asks for reduced motion, the water, the waves
+          and the scroll effects switch off.
+        </li>
+        <li>
+          Recordings never autoplay. Each one has a written article, and nothing loads from another
+          site until you press play.
+        </li>
+        <li>The pages work without JavaScript. The story chart falls back to a plain list.</li>
+        <li>Navigation labels are plain words, and headings follow a simple order.</li>
+      </ul>
+      <h2>What is not done yet</h2>
+      <ul>
+        <li>The recordings do not have full transcripts yet.</li>
+        <li>The site has not had an independent accessibility audit.</li>
+      </ul>
+      <h2>Tell me if something is broken</h2>
+      <p>
+        If anything on this site is hard to use, <a href={href('/contact/')}>tell me</a>. I read
+        every message and I will fix it.
+      </p>
+      <p>
+        <small>Last reviewed 30 November 2026.</small>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

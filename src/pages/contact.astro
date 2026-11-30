@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE } from '../consts';
+import { PROFILES, SITE } from '../consts';
+import { href } from '../lib/url';
 import copy from '../content/copy.json';
 
 const { contact } = copy;
@@ -52,24 +53,25 @@ const crumbs = {
             {SITE.email}
           </a>
         </li>
-        <li>
-          <span class="eyebrow text-foam/50">LinkedIn</span>
-          <a
-            href={SITE.linkedin}
-            rel="me noopener"
-            class="mt-1 block font-display text-3xl hover:text-tan md:text-4xl"
-          >
-            linkedin.com/in/roanin-podkin
-          </a>
-        </li>
+        {PROFILES.map((p) => (
+          <li>
+            <span class="eyebrow text-foam/50">{p.label}</span>
+            <a
+              href={p.url}
+              rel="me noopener"
+              class="mt-1 block font-display text-3xl break-words hover:text-tan md:text-4xl"
+            >
+              {p.url.replace(/^https?:\/\/(www\.)?/, '')}
+            </a>
+          </li>
+        ))}
         <li>
           <span class="eyebrow text-foam/50">Home-service owners</span>
           <a
-            href={SITE.booking}
-            rel="noopener"
+            href={href('/for-owners/')}
             class="mt-1 block font-display text-3xl hover:text-tan md:text-4xl"
           >
-            Book time with me
+            See what Avoca does, then book time
           </a>
         </li>
       </ul>

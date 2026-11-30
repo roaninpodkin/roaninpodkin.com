@@ -1,37 +1,65 @@
 ---
+/**
+ * About: the page that anchors the name. Never change this URL. It carries the
+ * canonical bio, a dated timeline where every line links to its proof, the
+ * profiles I control (mirrored in schema sameAs), and plain questions and answers.
+ */
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE } from '../consts';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { PROFILES, SITE } from '../consts';
 import { href } from '../lib/url';
+import { ABOUT_URL, PERSON_ID, WEBSITE_ID, crumbsNode, faqNode } from '../lib/schema';
 import copy from '../content/copy.json';
 import alps from '../content/logbook/switzerland/alps.jpg';
+import talk from '../content/logbook/santa-barbara/la-cumbre-talk.jpg';
 
 const { about } = copy;
-const crumbs = {
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
-    { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE.url}/about/` },
-  ],
+const trail: [string, string][] = [['About', '/about/']];
+const profile = {
+  '@type': 'ProfilePage',
+  '@id': `${ABOUT_URL}#webpage`,
+  url: ABOUT_URL,
+  name: `About ${SITE.name}`,
+  description: about.description,
+  isPartOf: { '@id': WEBSITE_ID },
+  mainEntity: { '@id': PERSON_ID },
+  dateCreated: '2026-10-04T00:00:00Z',
+  dateModified: '2026-11-30T00:00:00Z',
+  inLanguage: SITE.lang,
 };
 ---
 
 <BaseLayout
-  title={about.title}
+  title={`About ${SITE.name}`}
   description={about.description}
   type="profile"
   tone="light"
   current="/about/"
   bodyClass="bg-sand-100"
-  jsonLd={[crumbs]}
+  jsonLd={[profile, crumbsNode(trail), faqNode(about.faq)]}
 >
-  <article class="pt-32 pb-24">
-    <div class="wrap grid gap-12 lg:grid-cols-[1fr_20rem] lg:gap-20">
+  <article class="pt-28 pb-24">
+    <div class="wrap">
+      <Breadcrumbs trail={trail} />
+    </div>
+    <div class="wrap mt-8 grid gap-12 lg:grid-cols-[1fr_20rem] lg:gap-20">
       <div>
         <p class="eyebrow text-tan-deep">About</p>
         <h1 class="mt-3 font-display text-[clamp(2.8rem,6vw,5.2rem)] leading-[1.02]">
           About Roanin Podkin
         </h1>
+
+        <!-- The canonical bio. Same words as schema, llms.txt and every profile. -->
+        <div class="mt-8 max-w-[68ch] rounded-3xl bg-white/60 p-7 ring-1 ring-ink/10">
+          <p class="eyebrow text-tan-deep">The short version</p>
+          <p class="mt-3 text-lg leading-relaxed" id="bio">
+            {SITE.bio}
+          </p>
+          <p class="mt-3 text-sm text-ink/60">
+            Introducing me somewhere? Use those two sentences as they are.
+          </p>
+        </div>
 
         <div class="prose prose-sand prose-lg mt-12 max-w-[68ch] prose-headings:font-display prose-p:leading-[1.75]">
           {about.sections.map((s) => (
@@ -43,6 +71,45 @@ const crumbs = {
             </section>
           ))}
         </div>
+
+        <figure class="mt-12 max-w-[68ch]">
+          <div class="overflow-hidden rounded-[1.5rem] ring-1 ring-ink/10">
+            <Image
+              src={talk}
+              alt={copy.hero.main.alt}
+              widths={[640, 960, 1280]}
+              sizes="(min-width: 1024px) 640px, 92vw"
+              quality={72}
+              layout="none"
+              class="w-full"
+            />
+          </div>
+          <figcaption class="eyebrow mt-3 text-tan-deep">{copy.hero.main.caption}</figcaption>
+        </figure>
+
+        <section class="mt-16 max-w-[68ch]" aria-labelledby="timeline">
+          <h2 id="timeline" class="font-display text-4xl">
+            Timeline
+          </h2>
+          <p class="mt-3 text-ink/70">Every line links to the page that backs it up.</p>
+          <ol class="mt-8 border-l border-ink/15">
+            {about.timeline.map((t) => (
+              <li class="relative pb-7 pl-7 last:pb-0">
+                <span
+                  class="absolute top-[0.45rem] -left-[5px] h-[9px] w-[9px] rounded-full bg-lagoon-deep ring-4 ring-sand-100"
+                  aria-hidden="true"
+                />
+                <p class="eyebrow text-tan-deep">{t.when}</p>
+                <p class="mt-1 leading-relaxed">
+                  {t.what}{' '}
+                  <a href={href(t.path)} class="link text-sea-500">
+                    Read more
+                  </a>
+                </p>
+              </li>
+            ))}
+          </ol>
+        </section>
 
         <section
           class="mt-16 rounded-[2rem] bg-sea-700 p-8 text-foam md:p-10"
@@ -68,18 +135,37 @@ const crumbs = {
               ))}
             </ul>
           </div>
-          <p class="mt-8 border-t border-foam/15 pt-6 text-foam/80">{about.values.wallNote}</p>
+          <p class="mt-8 border-t border-foam/15 pt-6 text-foam/80">
+            {about.values.wallNote}{' '}
+            <a href={href('/retire-by-30-is-on-my-wall/')} class="link-tan">
+              The story behind the note
+            </a>
+          </p>
+        </section>
+
+        <section class="mt-16 max-w-[68ch]" aria-labelledby="faq">
+          <h2 id="faq" class="font-display text-4xl">
+            Quick answers
+          </h2>
+          <dl class="mt-6 divide-y divide-ink/10 border-y border-ink/10">
+            {about.faq.map((item) => (
+              <div class="py-5">
+                <dt class="font-display text-2xl">{item.q}</dt>
+                <dd class="mt-2 leading-relaxed text-ink/80">{item.a}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <div class="mt-12 flex flex-wrap gap-3">
-          <a href={`mailto:${SITE.email}`} class="btn btn-ink">
-            Email me
-          </a>
-          <a href={SITE.linkedin} rel="me noopener" class="btn btn-ghost">
-            LinkedIn
+          <a href={href('/contact/')} class="btn btn-ink">
+            Say hello
           </a>
           <a href={href('/stories/')} class="btn btn-ghost">
             Read the stories
+          </a>
+          <a href={href('/proof/')} class="btn btn-ghost">
+            See the proof
           </a>
         </div>
       </div>
@@ -110,11 +196,33 @@ const crumbs = {
           </div>
           <div>
             <dt class="eyebrow text-tan-deep">From</dt>
-            <dd class="mt-1">Vacaville, California</dd>
+            <dd class="mt-1">{SITE.hometown}</dd>
           </div>
           <div>
             <dt class="eyebrow text-tan-deep">School</dt>
             <dd class="mt-1">UC Santa Barbara, Economics, 2026</dd>
+          </div>
+          <div>
+            <dt class="eyebrow text-tan-deep">Find me</dt>
+            <dd class="mt-1">
+              <ul class="space-y-1">
+                {PROFILES.map((p) => (
+                  <li>
+                    <a href={p.url} rel="me noopener" class="link">
+                      {p.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+          <div>
+            <dt class="eyebrow text-tan-deep">What I'm doing now</dt>
+            <dd class="mt-1">
+              <a href={href('/now/')} class="link">
+                The now page
+              </a>
+            </dd>
           </div>
         </dl>
       </aside>

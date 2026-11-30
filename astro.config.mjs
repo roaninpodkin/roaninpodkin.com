@@ -1,4 +1,5 @@
 // @ts-check
+import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
@@ -7,10 +8,34 @@ import sitemap from '@astrojs/sitemap';
 // (see .github/workflows/deploy.yml). Preview builds are noindexed and skip the sitemap.
 const isPreview = process.env.PUBLIC_SITE_PREVIEW === '1';
 const base = process.env.SITE_BASE || '/';
+const site = 'https://roaninpodkin.com';
+
+/**
+ * Real last-modified dates for the sitemap. Google only trusts lastmod when it
+ * is accurate, so articles report their own `updated` or `date`, and every
+ * other URL leaves lastmod out instead of claiming the build time.
+ */
+function articleDates() {
+  /** @type {Map<string, string>} */
+  const dates = new Map();
+  const dir = new URL('./src/content/articles/', import.meta.url);
+  for (const slug of readdirSync(dir)) {
+    try {
+      const text = readFileSync(new URL(`${slug}/index.md`, dir), 'utf8');
+      const front = text.split('---')[1] ?? '';
+      const stamp = /^updated:\s*(.+)$/m.exec(front)?.[1] ?? /^date:\s*(.+)$/m.exec(front)?.[1];
+      if (stamp) dates.set(`${site}/${slug}/`, new Date(stamp.trim()).toISOString());
+    } catch {
+      // Not an article folder.
+    }
+  }
+  return dates;
+}
+const lastmod = articleDates();
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://roaninpodkin.com',
+  site,
   base,
   trailingSlash: 'ignore',
   compressHTML: true,
@@ -27,30 +52,22 @@ export default defineConfig({
     responsiveStyles: true,
     layout: 'constrained',
   },
-  // Old WordPress URLs that Google still lists; send visitors to the closest new page.
+  // Leftover WordPress system URLs. The ten articles are real pages again at their
+  // original addresses (src/content/articles), and /proof/ is a real page.
   redirects: {
     '/author/roanin/': '/about/',
-    '/category/uncategorized/': '/stories/',
-    '/proof/': '/stories/',
-    '/demos/': '/now/',
-    '/days-with-roanin-episode-1/': '/stories/side-quests/',
-    '/perceived-influence-to-the-real-thing/': '/stories/side-quests/',
-    '/hiked-a-14er-with-jason-amato/': '/stories/side-quests/',
-    '/sdr-in-a-room-of-contractors/': '/stories/side-quests/',
-    '/seven-icp-demos-that-workshop/': '/stories/side-quests/',
-    '/retire-by-30-is-on-my-wall/': '/about/',
-    '/owners-buy-trust/': '/stories/side-quests/',
-    '/airport-tape-at-night/': '/stories/side-quests/',
-    '/the-magic-berry-i-just-lived/': '/stories/side-quests/',
-    '/phone-proof-at-denver-airport/': '/stories/side-quests/',
-    '/feed/': '/',
+    '/category/uncategorized/': '/blog/',
+    '/demos/': '/blog/',
+    '/feed/': '/rss.xml',
   },
   integrations: isPreview
     ? []
     : [
         sitemap({
-          // Mark every page as updated at this build so crawlers re-fetch it.
-          serialize: (item) => ({ ...item, lastmod: new Date().toISOString() }),
+          serialize: (item) => {
+            const stamp = lastmod.get(item.url);
+            return stamp ? { ...item, lastmod: stamp } : item;
+          },
         }),
       ],
   vite: {

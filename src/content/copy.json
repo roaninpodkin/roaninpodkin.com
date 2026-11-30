@@ -1,8 +1,10 @@
 {
   "surface": {
-    "eyebrow": "Santa Barbara, California",
+    "eyebrow": "Sales at Avoca · Santa Barbara, California",
     "intro": "I grew up in Vacaville, studied econ at UCSB, taught myself AI, and now I spend my days getting Avoca in front of the people it helps.",
-    "scrollCue": "Dive in"
+    "scrollCue": "Dive in",
+    "ctaPrimary": "Read my story",
+    "ctaSecondary": "Say hello"
   },
   "islands": {
     "heading": "The islands",
@@ -54,8 +56,8 @@
         "quote": "That does not sound like a salesperson. That sounds like a friend.",
         "name": "Dennis Yu",
         "title": "Author and marketer",
-        "context": "Denver airport, August 2026",
-        "href": "https://dennisyu.com/roaninpodkin/"
+        "context": "On the Denver airport recording, 29 August 2026, about the weekend on Mt Bierstadt",
+        "href": "/hiked-a-14er-with-jason-amato/"
       }
     ]
   },
@@ -66,7 +68,7 @@
   },
   "about": {
     "title": "About",
-    "description": "Who Roanin Podkin is: Vacaville, a fish farm in Washington, UCSB economics, Madrid, two months solo in Asia, teaching himself AI, La Cumbre, and now Avoca in Santa Barbara.",
+    "description": "About Roanin Podkin: sales development at Avoca in Santa Barbara, UCSB economics, self-taught in AI. His story, a dated timeline, his values and quick facts.",
     "sections": [
       {
         "heading": "Where I started",
@@ -137,7 +139,90 @@
         }
       ],
       "wallNote": "There's a note on my wall that says retire by 30. Underneath it: true retirement is when you stop sacrificing today for tomorrow."
-    }
+    },
+    "timeline": [
+      {
+        "when": "Growing up",
+        "what": "Vacaville, California. Golf, soccer, cross country, and Boy Scouts through to Eagle Scout. First job: a year at In-N-Out in high school.",
+        "path": "/stories/where-i-started/"
+      },
+      {
+        "when": "2022 to 2026",
+        "what": "Economics at UC Santa Barbara, class of 2026.",
+        "path": "/stories/ucsb/"
+      },
+      {
+        "when": "Early 2024",
+        "what": "Took a job at La Cumbre Country Club in Santa Barbara to meet the members and play free golf. The members became mentors.",
+        "path": "/stories/la-cumbre/"
+      },
+      {
+        "when": "Fall 2024",
+        "what": "A semester abroad in Madrid, and as much of Europe as I could reach.",
+        "path": "/stories/ucsb/"
+      },
+      {
+        "when": "Summer 2025",
+        "what": "Almost two months solo in Asia: Taiwan, Japan, Vietnam, Thailand, Singapore and Indonesia. PADI scuba certified. Dove with whale sharks.",
+        "path": "/stories/asia/"
+      },
+      {
+        "when": "2025",
+        "what": "Taught myself AI, then worked as an AI consultant for small businesses.",
+        "path": "/stories/teaching-myself-ai/"
+      },
+      {
+        "when": "20 November 2025",
+        "what": "Presented to the whole La Cumbre team on bringing AI into the club, then signed and completed a contract.",
+        "path": "/stories/la-cumbre/"
+      },
+      {
+        "when": "June 2026",
+        "what": "Graduated, then hiked four days through the Colombian jungle to Teyuna, the Lost City.",
+        "path": "/stories/side-quests/"
+      },
+      {
+        "when": "July 2026",
+        "what": "Joined the sales development team at Avoca in Santa Barbara.",
+        "path": "/stories/avoca/"
+      },
+      {
+        "when": "28 and 29 August 2026",
+        "what": "Recorded my first podcast with Dennis Yu in Broomfield, Colorado, then climbed Mt Bierstadt, 14,065 feet, with Jason Amato and his operators.",
+        "path": "/days-with-roanin-episode-1/"
+      },
+      {
+        "when": "September 2026",
+        "what": "Number one rep at Avoca in sales-qualified opps for the month.",
+        "path": "/stories/avoca/"
+      }
+    ],
+    "faq": [
+      {
+        "q": "Who is Roanin Podkin?",
+        "a": "Roanin Podkin works in sales development at Avoca in Santa Barbara, California. He studied economics at UC Santa Barbara, taught himself AI, and ran an AI consulting practice before joining Avoca in July 2026."
+      },
+      {
+        "q": "How do you spell Roanin Podkin?",
+        "a": "R-O-A-N-I-N, then P-O-D-K-I-N. It is often autocorrected to Ronan or Roman. Neither is right."
+      },
+      {
+        "q": "What does Roanin Podkin do at Avoca?",
+        "a": "He is on the sales development team in Santa Barbara. Avoca is the agentic layer that runs the front office for home-service businesses: it answers the calls, texts and chats a busy shop would otherwise miss, and books the job into the CRM."
+      },
+      {
+        "q": "Where is Roanin Podkin based?",
+        "a": "Santa Barbara, California. He grew up in Vacaville, California."
+      },
+      {
+        "q": "What is Finsight?",
+        "a": "Finsight is Roanin's idea for using computer vision on video to catch early signs of disease, stress, hunger or low oxygen in farmed fish. It started with his brother's fish farm in Washington in mind."
+      },
+      {
+        "q": "How can I reach Roanin Podkin?",
+        "a": "Email and LinkedIn are the easiest ways, and both are on the contact page. Home-service owners can book time with him directly."
+      }
+    ]
   },
   "nowPage": {
     "title": "What I'm doing now",
@@ -170,12 +255,136 @@
     "body": "Email and LinkedIn are the easiest ways to reach me. If you run a home-service business and want to see Avoca, book time with me directly."
   },
   "logbook": {
-    "title": "Logbook",
-    "description": "Everywhere the photos were taken, on one map.",
-    "lede": "Tap a pin."
+    "title": "Photos",
+    "description": "Roanin Podkin's photo logbook: every place the photos were taken, on one map, with albums from Asia, Europe, Colombia, Colorado and California.",
+    "lede": "Every place the photos were taken, on one map. Tap a pin."
   },
   "seo": {
     "homeTitle": "Roanin Podkin — Sales at Avoca, Santa Barbara",
-    "homeDescription": "Roanin Podkin: sales development at Avoca in Santa Barbara, UCSB economics, from Vacaville. His story as islands on a chart, what he's working on now, and what people say."
+    "homeDescription": "Roanin Podkin: sales development at Avoca in Santa Barbara, UCSB economics, from Vacaville. His story, his writing, what he's working on now, and what people say."
+  },
+  "hero": {
+    "main": {
+      "alt": "Roanin Podkin presenting on practical AI to the team at La Cumbre Country Club in Santa Barbara, November 2025",
+      "caption": "Presenting on practical AI at La Cumbre Country Club, November 2025"
+    },
+    "with": {
+      "alt": "Roanin Podkin and Dennis Yu recording a podcast at a table in Broomfield, Colorado, August 2026",
+      "caption": "With Dennis Yu, Broomfield, August 2026"
+    },
+    "portrait": {
+      "alt": "Roanin Podkin grinning with his arms out on an old castle wall in Sintra, Portugal",
+      "caption": "Sintra, Portugal"
+    }
+  },
+  "stats": [
+    {
+      "value": "No. 1",
+      "label": "rep in sales-qualified opps at Avoca, September 2026",
+      "path": "/stories/avoca/"
+    },
+    {
+      "value": "7",
+      "label": "demos booked at one workshop of fewer than a dozen companies",
+      "path": "/seven-icp-demos-that-workshop/"
+    },
+    {
+      "value": "14,065 ft",
+      "label": "Mt Bierstadt, climbed with the operators I sell to",
+      "path": "/hiked-a-14er-with-jason-amato/"
+    },
+    {
+      "value": "6",
+      "label": "countries in two months, solo, the summer before senior year",
+      "path": "/stories/asia/"
+    }
+  ],
+  "story": {
+    "heading": "My story",
+    "aka": "The islands",
+    "body": "I grew up in Vacaville, California, made Eagle Scout, and studied economics at UC Santa Barbara, class of 2026. At the start of 2024 I took a job at La Cumbre Country Club to meet the members and play free golf, and the members became mentors. In 2025 I taught myself AI and worked as an AI consultant. In July 2026 I joined the sales development team at Avoca.",
+    "chartLede": "The same story as a chart. Every island is a chapter. Pick one.",
+    "cta": "Read the full story"
+  },
+  "work": {
+    "heading": "What I do",
+    "cards": [
+      {
+        "eyebrow": "Now",
+        "title": "Sales at Avoca",
+        "body": "Avoca is the agentic layer that runs the front office for home-service businesses. It answers the calls, texts and chats a busy shop would otherwise miss, and books the job straight into the CRM.",
+        "cta": "For home-service owners",
+        "path": "/for-owners/"
+      },
+      {
+        "eyebrow": "2025",
+        "title": "Practical AI",
+        "body": "In 2025 I worked as an AI consultant. The biggest project was La Cumbre Country Club, where I presented to the whole team on bringing AI into the club, then signed a contract and did the work. I also worked with small businesses.",
+        "cta": "Read about practical AI",
+        "path": "/topics/practical-ai/"
+      },
+      {
+        "eyebrow": "A project I keep tabs on",
+        "title": "Finsight",
+        "body": "Young fish die early at a high rate, and you can see trouble coming in how they behave. Finsight is my idea for using pattern recognition on video, through computer vision, to catch early signs of disease, stress, hunger or low oxygen before it spreads. It started with my brother's farm in mind.",
+        "cta": "Read about the farm",
+        "path": "/stories/the-farm/"
+      }
+    ]
+  },
+  "featured": {
+    "heading": "On tape",
+    "lede": "My first podcast. Dennis Yu sat me down in Broomfield, Colorado on 28 August 2026 and we talked for an hour about choosing people, perceived influence, and the life I'd be living anyway.",
+    "article": "days-with-roanin-episode-1",
+    "second": "airport-tape-at-night"
+  },
+  "writing": {
+    "heading": "Latest writing",
+    "lede": "Field notes from real rooms, real mountains and real recordings.",
+    "cta": "All articles"
+  },
+  "seenOn": {
+    "heading": "Written up by other people",
+    "items": [
+      {
+        "publisher": "Dennis Yu",
+        "title": "Roanin Podkin",
+        "note": "His write-up of the weekend we recorded my first podcast, August 2026.",
+        "url": "https://dennisyu.com/roaninpodkin/"
+      },
+      {
+        "publisher": "Dennis Yu",
+        "title": "Bierstadt in the morning. Denver airport at 7:20.",
+        "note": "The hike with Jason Amato and the airport recording, August 2026.",
+        "url": "https://dennisyu.com/jason-amato-roanin-trust/"
+      },
+      {
+        "publisher": "Clover Growth Partners",
+        "title": "Clover Mastermind, Spring 2027",
+        "note": "Listed as a speaker for Avoca. Phoenix, 26 to 28 April 2027.",
+        "url": "https://growwithclover.com/mastermind-fall-2026/"
+      }
+    ]
+  },
+  "peopleSection": {
+    "heading": "Relationships first",
+    "lede": "It's the first value on my list. These are people I've actually spent time with, and what I took from each of them."
+  },
+  "photosSection": {
+    "heading": "Off the clock",
+    "aka": "The logbook",
+    "lede": "Hikes, new countries, side quests, golf, pickup soccer. Mostly anything active with people I like.",
+    "cta": "Open the photo logbook"
+  },
+  "forOwners": {
+    "title": "For home-service owners",
+    "description": "If you run a plumbing, HVAC or electrical shop and lose jobs to missed calls, book time with Roanin Podkin to see what Avoca does.",
+    "heading": "Run a home-service business? Let me show you Avoca.",
+    "lede": "If you run a home-service business and you've ever lost a job to a missed call, put some time on my calendar so I can show you what we do.",
+    "what": "Avoca is the agentic layer that runs the front office for home-service businesses. It answers the calls, texts and chats a busy shop would otherwise miss, and books the job straight into the CRM.",
+    "why": "I chose Avoca for the people running it, and because the product solves a real problem better than anything I'd seen.",
+    "trust": "I'm not going to lead with a feature list. What I learned from the owners I've met is that you buy trust, not the cheaper install. So here is who I am, what other owners did after meeting me, and a calendar with no script on the other end.",
+    "cta": "Book time with me",
+    "ctaSub": "Pick a slot. No script."
   }
 }

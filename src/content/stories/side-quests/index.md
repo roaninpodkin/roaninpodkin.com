@@ -8,6 +8,7 @@ order: 99
 quest: true
 cover: ../../logbook/bierstadt-aug-2026/00-summit-crew.jpg
 coverAlt: Mt Bierstadt, 14,065 feet. The crew I climbed it with.
+topics: [life-by-design]
 chart: { x: 830, y: 450, r: 46, seed: 97, kind: quests, labelAt: t }
 ---
 
@@ -20,18 +21,18 @@ On August 28, 2026, I sat down with [Dennis Yu](https://dennisyu.com/) in Broomf
 My mom had a seasoning blend recipe that was too good to stay in the kitchen, so I made it a business. I bought the ingredients, mixed it, bottled it under the Shaka Spice label and sold it at tables and by word of mouth. It was good. It just wasn't as good as the other things I was working on at the time, so I let it go.
 
 ![Holding a jar of Shaka Spice](../../logbook/santa-barbara/shaka-spice.jpg)
-*Shaka Spice.*
+_Shaka Spice._
 
 ## Teyuna
 
 Right after graduation, before Avoca started, I went to Colombia and did the four-day hike through the jungle to Teyuna, the Lost City.
 
 ![Above the terraces of the Lost City](../../logbook/teyuna/lost-city.jpg)
-*Teyuna.*
+_Teyuna._
 
 ## Europe
 
 During the Madrid semester in fall 2024 I got to as many countries as I could. This is Switzerland.
 
 ![Looking out over the Alps](../../logbook/switzerland/alps.jpg)
-*Climbing mountains.*
+_Climbing mountains._

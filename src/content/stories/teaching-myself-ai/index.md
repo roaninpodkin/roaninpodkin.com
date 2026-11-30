@@ -1,10 +1,11 @@
 ---
 title: Teaching myself AI
 place: Santa Barbara, California
-dateLabel: "2025"
+dateLabel: '2025'
 date: 2025-09-01
 excerpt: Agents and automations for real businesses.
 order: 5
+topics: [practical-ai]
 chart: { x: 540, y: 345, r: 22, seed: 67, labelAt: r }
 ---
 

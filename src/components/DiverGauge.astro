@@ -7,6 +7,8 @@
 interface Stop {
   id: string;
   label: string;
+  /** The dive depth shown small beside the plain label. */
+  depth?: string;
 }
 interface Props {
   stops: readonly Stop[];
@@ -14,11 +16,12 @@ interface Props {
 const { stops } = Astro.props;
 ---
 
-<nav aria-label="Sections" class="section-rail text-foam" data-section-rail>
-  <ol
-    class="fixed top-1/2 right-5 z-40 hidden -translate-y-1/2 flex-col gap-5 lg:flex xl:right-8"
-    data-rail
-  >
+<nav
+  aria-label="Sections"
+  class="section-rail text-foam data-[active=surface]:text-ink"
+  data-section-rail
+>
+  <ol class="fixed top-1/2 right-6 z-40 hidden -translate-y-1/2 flex-col gap-5 2xl:flex" data-rail>
     {stops.map((s) => (
       <li>
         <a
@@ -26,16 +29,21 @@ const { stops } = Astro.props;
           data-stop={s.id}
           class="group flex items-center justify-end gap-3 py-1"
         >
-          <span class="eyebrow whitespace-nowrap opacity-45 drop-shadow transition group-hover:opacity-100 group-[.is-active]:opacity-100">
+          <span class="eyebrow whitespace-nowrap opacity-0 transition group-hover:opacity-100 group-[.is-active]:opacity-100">
             {s.label}
+            {s.depth && (
+              <span class="ml-2 hidden opacity-60 group-hover:inline group-[.is-active]:inline">
+                {s.depth}
+              </span>
+            )}
           </span>
-          <span class="h-[7px] w-[7px] shrink-0 rounded-full bg-foam/45 drop-shadow transition group-hover:bg-foam group-[.is-active]:bg-foam group-[.is-active]:shadow-[0_0_0_4px_rgba(246,249,250,0.18)]" />
+          <span class="h-[7px] w-[7px] shrink-0 rounded-full bg-current opacity-45 transition group-hover:opacity-100 group-[.is-active]:opacity-100 group-[.is-active]:shadow-[0_0_0_4px_rgba(127,160,180,0.25)]" />
         </a>
       </li>
     ))}
   </ol>
 
-  <details class="fixed right-4 bottom-4 z-40 lg:hidden">
+  <details class="fixed right-4 bottom-4 z-40 2xl:hidden">
     <summary
       class="flex cursor-pointer list-none items-center gap-2 rounded-full bg-ink/90 px-4 py-2 text-sm shadow-xl ring-1 ring-white/10 backdrop-blur select-none"
       aria-label="Jump to a section"
@@ -81,6 +89,7 @@ const { stops } = Astro.props;
         if (probe >= s.getBoundingClientRect().top + window.scrollY) active = i;
       });
       links.forEach((a) => a.classList.toggle('is-active', a.dataset.stop === ids[active]));
+      rail.dataset.active = ids[active];
       if (labelEl) labelEl.textContent = sections[active]?.dataset.label ?? '';
     };
     const onScroll = () => {

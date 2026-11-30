@@ -1,12 +1,13 @@
 ---
 title: The Farm
 place: The aquaculture industry
-dateLabel: ""
+dateLabel: ''
 date: 2023-07-01
 excerpt: My brother Colby's fish farm, a couple of summers of work, and an idea called Finsight.
 order: 2
 cover: ../../logbook/washington/largemouth-bass.jpg
 coverAlt: A healthy largemouth bass.
+topics: [practical-ai]
 chart: { x: 255, y: 95, r: 24, seed: 23, labelAt: t }
 ---
 

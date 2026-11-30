@@ -7,6 +7,7 @@ excerpt: I took a job at a country club to meet people. It turned into mentors, 
 order: 6
 cover: ../../logbook/santa-barbara/la-cumbre-talk.jpg
 coverAlt: Presenting on practical AI application to the La Cumbre team, November 2025.
+topics: [practical-ai]
 chart: { x: 395, y: 440, r: 24, seed: 71, labelAt: l }
 ---
 
