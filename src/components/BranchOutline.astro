@@ -20,7 +20,7 @@ const { branches } = Astro.props;
       </h3>
       <p class="mt-2 text-sm text-ink/70">{topic.data.tagline}</p>
       {articles.length + stories.length === 0 ? (
-        <p class="mt-5 text-sm text-ink/60">No leaves yet. This is the next thing to write.</p>
+        <p class="mt-5 text-sm text-ink/70">No leaves yet. This is the next thing to write.</p>
       ) : (
         <ul class="mt-5 space-y-2 text-sm">
           {articles.map((a) => (
@@ -28,7 +28,7 @@ const { branches } = Astro.props;
               <a href={href(`/${a.id}/`)} class="link">
                 {a.data.title}
               </a>
-              <span class="text-ink/50"> · article</span>
+              <span class="text-ink/70"> · article</span>
             </li>
           ))}
           {stories.map((s) => (
@@ -36,13 +36,13 @@ const { branches } = Astro.props;
               <a href={href(`/stories/${s.id}/`)} class="link">
                 {s.data.title}
               </a>
-              <span class="text-ink/50"> · story</span>
+              <span class="text-ink/70"> · story</span>
             </li>
           ))}
         </ul>
       )}
       {articles.length === 0 && stories.length > 0 && (
-        <p class="mt-4 text-sm text-ink/60">
+        <p class="mt-4 text-sm text-ink/70">
           Stories only so far. Articles for this branch are next.
         </p>
       )}

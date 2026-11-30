@@ -142,7 +142,7 @@ const { stories } = Astro.props;
       count.textContent = entry.quest ? 'Side quests' : `Island ${i + 1} of ${chainLen}`;
       prevBtn.disabled = i === 0;
       nextBtn.disabled = i === list.length - 1;
-      body.innerHTML = '<p class="px-6 pt-10 text-ink/60 md:px-10">Loading the story…</p>';
+      body.innerHTML = '<p class="px-6 pt-10 text-ink/70 md:px-10">Loading the story…</p>';
       try {
         const html = await load(entry);
         if (list[i] !== entry) return; // the reader moved on while this was loading

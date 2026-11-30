@@ -8,7 +8,7 @@ interface Props {
   tone?: 'light' | 'dark';
 }
 const { trail, tone = 'light' } = Astro.props;
-const color = tone === 'light' ? 'text-ink/60' : 'text-foam/65';
+const color = tone === 'light' ? 'text-ink/70' : 'text-foam/65';
 const hover = tone === 'light' ? 'hover:text-ink' : 'hover:text-foam';
 ---
 

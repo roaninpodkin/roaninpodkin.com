@@ -16,11 +16,7 @@ interface Props {
 const { stops } = Astro.props;
 ---
 
-<nav
-  aria-label="Sections"
-  class="section-rail text-foam data-[active=surface]:text-ink"
-  data-section-rail
->
+<nav aria-label="Sections" class="section-rail text-foam" data-section-rail>
   <ol class="fixed top-1/2 right-6 z-40 hidden -translate-y-1/2 flex-col gap-5 2xl:flex" data-rail>
     {stops.map((s) => (
       <li>
@@ -69,6 +65,13 @@ const { stops } = Astro.props;
     </ol>
   </details>
 </nav>
+
+<style>
+  /* Over the light hero the desktop rail needs dark ink. The phone pill keeps its own colours. */
+  [data-section-rail][data-active='surface'] [data-rail] {
+    color: var(--color-ink);
+  }
+</style>
 
 <script>
   const rail = document.querySelector<HTMLElement>('[data-section-rail]');
