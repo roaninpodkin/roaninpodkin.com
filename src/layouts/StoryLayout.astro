@@ -101,9 +101,17 @@ const crumbs = crumbsNode(trail);
         </svg>
         <div>
           <p class="eyebrow text-tan-deep">{eyebrow}</p>
-          <h1 class="mt-3 font-display text-[clamp(2.6rem,6vw,5rem)] leading-[1.02]">{title}</h1>
+          <h1
+            class="mt-3 font-display text-[clamp(2.6rem,6vw,5rem)] leading-[1.02]"
+            data-reader-title
+          >
+            {title}
+          </h1>
           {showExcerpt && (
-            <p class="mt-5 max-w-2xl font-display text-2xl leading-snug text-sea-600 italic">
+            <p
+              class="mt-5 max-w-2xl font-display text-2xl leading-snug text-sea-600 italic"
+              data-reader-excerpt
+            >
               {excerpt}
             </p>
           )}
@@ -112,7 +120,7 @@ const crumbs = crumbsNode(trail);
     </header>
 
     {cover && (
-      <figure class="wrap mt-12">
+      <figure class="wrap mt-12" data-reader-cover>
         <div class="overflow-hidden rounded-[2rem] ring-1 ring-ink/10">
           <Image
             src={cover}
@@ -131,7 +139,10 @@ const crumbs = crumbsNode(trail);
     )}
 
     <div class="wrap mt-14">
-      <div class="prose prose-sand prose-lg max-w-[68ch] prose-headings:font-display prose-p:leading-[1.75]">
+      <div
+        class="prose prose-sand prose-lg max-w-[68ch] prose-headings:font-display prose-p:leading-[1.75]"
+        data-reader-body
+      >
         <slot />
       </div>
     </div>

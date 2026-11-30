@@ -75,7 +75,7 @@ Every collection has a schema in `src/content.config.ts`. A missing or wrong fie
 - **Plain labels.** Navigation uses plain words. The ocean names (islands, logbook, the floor) are subtitles and decoration, never the only label.
 - **Schema.** One `Person` node with the id `https://roaninpodkin.com/#person`, built in `src/lib/schema.ts`. Pages reference it. Do not declare a second one. `sameAs` lists only profiles Roanin controls (`PROFILES` in `src/consts.ts`).
 - **No secrets** in the repository, in commit messages, or in job notes.
-- **Markers.** If your tooling adds batch markers, put them in the `markers` frontmatter field. They are kept and never rendered.
+- **Markers.** If your tooling adds batch markers, put them in the `markers` frontmatter field. They are written into the page's HTML as a `data-markers` attribute, so an anonymous fetch finds them, and they never show as text.
 
 ## Job notes
 

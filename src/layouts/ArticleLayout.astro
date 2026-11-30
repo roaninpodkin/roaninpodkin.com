@@ -16,7 +16,8 @@ interface Props {
   related: CollectionEntry<'articles'>[];
 }
 const { article, related } = Astro.props;
-const { title, description, date, updated, cover, coverAlt, media, restored } = article.data;
+const { title, description, date, updated, cover, coverAlt, media, restored, markers } =
+  article.data;
 const topics = await getEntries(article.data.topics);
 const people = await getEntries(article.data.people);
 const primary = topics[0];
@@ -72,7 +73,7 @@ const [lead, ...moreMedia] = media;
   modified={updated}
   jsonLd={[schema, crumbsNode(trail)]}
 >
-  <article class="pt-28 pb-24">
+  <article class="pt-28 pb-24" data-markers={markers.length ? markers.join(' ') : undefined}>
     <header class="wrap max-w-4xl">
       <Breadcrumbs trail={trail} />
       <p class="eyebrow mt-8 text-tan-deep">

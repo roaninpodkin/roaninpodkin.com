@@ -1,11 +1,17 @@
 ---
 /**
- * The slide-in reader for island stories. Story content is pre-rendered on
- * the page in hidden <article data-story> blocks (see IslandsSection); this
- * dialog shows one at a time with previous/next along the route.
+ * The slide-in reader for island stories. Nothing is pre-rendered here: when
+ * an island is opened, the panel fetches that story's own page and lifts the
+ * title, cover and text out of it. Story text therefore lives at one URL only.
+ * If the fetch fails, or without JavaScript, the island is a normal link.
  */
+interface Props {
+  stories: { id: string; href: string; quest: boolean; eyebrow: string }[];
+}
+const { stories } = Astro.props;
 ---
 
+<script type="application/json" id="story-list" set:html={JSON.stringify(stories)} />
 <dialog
   id="story-panel"
   class="story-panel m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 backdrop:bg-abyss/70 backdrop:backdrop-blur-sm"
@@ -75,38 +81,80 @@
 </style>
 
 <script>
+  interface Entry {
+    id: string;
+    href: string;
+    quest: boolean;
+    eyebrow: string;
+  }
   const dialog = document.getElementById('story-panel') as HTMLDialogElement | null;
-  const articles = Array.from(document.querySelectorAll<HTMLElement>('article[data-story]'));
-  if (dialog && articles.length) {
+  const list: Entry[] = JSON.parse(document.getElementById('story-list')?.textContent ?? '[]');
+  if (dialog && list.length) {
     const body = dialog.querySelector<HTMLElement>('[data-panel-body]')!;
     const eyebrow = dialog.querySelector<HTMLElement>('[data-panel-eyebrow]')!;
     const count = dialog.querySelector<HTMLElement>('[data-panel-count]')!;
     const link = dialog.querySelector<HTMLAnchorElement>('[data-panel-link]')!;
     const prevBtn = dialog.querySelector<HTMLButtonElement>('[data-panel-prev]')!;
     const nextBtn = dialog.querySelector<HTMLButtonElement>('[data-panel-next]')!;
-    const slugs = articles.map((a) => a.dataset.story!);
+    const slugs = list.map((e) => e.id);
+    const chainLen = list.filter((e) => !e.quest).length;
+    const cache = new Map<string, string>();
     let i = -1;
     let opener: Element | null = null;
 
-    const show = (n: number) => {
+    /** Fetch the story page and lift the parts the reader shows. */
+    const load = async (entry: Entry): Promise<string> => {
+      const hit = cache.get(entry.id);
+      if (hit) return hit;
+      const res = await fetch(entry.href);
+      if (!res.ok) throw new Error(String(res.status));
+      const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+      const title = doc.querySelector('[data-reader-title]')?.textContent?.trim() ?? '';
+      const excerpt = doc.querySelector('[data-reader-excerpt]')?.textContent?.trim();
+      const cover = doc.querySelector('[data-reader-cover] img');
+      const caption = doc.querySelector('[data-reader-cover] figcaption')?.textContent?.trim();
+      const text = doc.querySelector('[data-reader-body]');
+      if (!title || !text) throw new Error('unexpected page');
+      const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      cover?.setAttribute(
+        'class',
+        'max-h-[62vh] w-full rounded-2xl object-cover object-[50%_30%] ring-1 ring-ink/10',
+      );
+      const html =
+        `<header class="px-6 pt-8 md:px-10"><h2 class="font-display text-[clamp(2.2rem,4vw,3.4rem)] leading-[1.02]">${esc(title)}</h2>` +
+        (excerpt
+          ? `<p class="mt-3 font-display text-xl leading-snug text-sea-600 italic md:text-2xl">${esc(excerpt)}</p>`
+          : '') +
+        '</header>' +
+        (cover
+          ? `<figure class="px-6 pt-6 md:px-10">${cover.outerHTML}${caption ? `<figcaption class="eyebrow mt-2 text-tan-deep">${esc(caption)}</figcaption>` : ''}</figure>`
+          : '') +
+        `<div class="prose prose-sand px-6 pt-6 pb-10 md:px-10 prose-headings:font-display prose-p:leading-[1.7]">${text.innerHTML}</div>`;
+      cache.set(entry.id, html);
+      return html;
+    };
+
+    const show = async (n: number) => {
       i = n;
-      const a = articles[i];
-      body.innerHTML = a.innerHTML;
-      body.scrollTop = 0;
-      requestAnimationFrame(() => {
-        body.scrollTop = 0;
-      });
-      eyebrow.textContent = a.dataset.eyebrow ?? '';
-      link.href = a.dataset.href ?? '#';
-      const chainLen = articles.filter((x) => x.dataset.quest !== 'true').length;
-      count.textContent =
-        a.dataset.quest === 'true' ? 'Side quests' : `Island ${i + 1} of ${chainLen}`;
+      const entry = list[i];
+      eyebrow.textContent = entry.eyebrow;
+      link.href = entry.href;
+      count.textContent = entry.quest ? 'Side quests' : `Island ${i + 1} of ${chainLen}`;
       prevBtn.disabled = i === 0;
-      nextBtn.disabled = i === articles.length - 1;
+      nextBtn.disabled = i === list.length - 1;
+      body.innerHTML = '<p class="px-6 pt-10 text-ink/60 md:px-10">Loading the story…</p>';
+      try {
+        const html = await load(entry);
+        if (list[i] !== entry) return; // the reader moved on while this was loading
+        body.innerHTML = html;
+      } catch {
+        // Fall back to the story's own page.
+        location.href = entry.href;
+        return;
+      }
+      body.scrollTop = 0;
       if ((document.activeElement as HTMLButtonElement | null)?.disabled)
         body.focus({ preventScroll: true });
-      // Hidden-section images are lazy; now that they're visible, let them load.
-      body.querySelectorAll('img[loading="lazy"]').forEach((img) => img.removeAttribute('loading'));
       const url = new URL(location.href);
       url.searchParams.set('story', slugs[i]);
       history.replaceState(null, '', url);
@@ -115,13 +163,10 @@
       const n = slugs.indexOf(slug);
       if (n < 0) return false;
       opener = from ?? null;
-      show(n);
       if (!dialog.open) dialog.showModal();
       document.documentElement.style.overflow = 'hidden';
+      void show(n);
       body.focus({ preventScroll: true });
-      requestAnimationFrame(() => {
-        body.scrollTop = 0;
-      });
       return true;
     };
     const close = () => dialog.close();
@@ -137,11 +182,11 @@
       if (e.target === dialog) close();
     });
     dialog.querySelector('[data-panel-close]')?.addEventListener('click', close);
-    prevBtn.addEventListener('click', () => i > 0 && show(i - 1));
-    nextBtn.addEventListener('click', () => i < articles.length - 1 && show(i + 1));
+    prevBtn.addEventListener('click', () => i > 0 && void show(i - 1));
+    nextBtn.addEventListener('click', () => i < list.length - 1 && void show(i + 1));
     dialog.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' && i < articles.length - 1) show(i + 1);
-      if (e.key === 'ArrowLeft' && i > 0) show(i - 1);
+      if (e.key === 'ArrowRight' && i < list.length - 1) void show(i + 1);
+      if (e.key === 'ArrowLeft' && i > 0) void show(i - 1);
     });
 
     // Upgrade island links into panel openers.
