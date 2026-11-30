@@ -14,6 +14,7 @@ Nothing about Roanin, or about anyone else, goes on this site unless it is true 
 4. Keep a pull request small: at most three new pages. One story per article.
 5. After a merge is deployed, open the public URL and read the thing you changed.
 6. Leave a job note in `notes/` (see below) in the same pull request.
+7. Say who did the work. A commit made by an AI agent names the agent in a `Co-Authored-By` or `Assisted-by` line, and is never presented as written by Roanin alone.
 
 Outside contributors work from a fork. Only touch `src/content/` and `notes/` unless the pull request says why it needs more.
 
